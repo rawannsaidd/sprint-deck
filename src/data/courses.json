@@ -1,0 +1,53 @@
+{
+  "examPeriodFallbackDays": 14,
+  "courses": [
+    {
+      "id": "applied-stats",
+      "title": "Applied Statistics",
+      "titleAr": "الإحصاء التطبيقي",
+      "accent": "#38bdf8",
+      "examDate": null,
+      "chapters": [
+        "stat-ch01",
+        "stat-ch02",
+        "stat-ch03",
+        "stat-ch04",
+        "stat-ch05",
+        "stat-ch06",
+        "stat-review"
+      ]
+    },
+    {
+      "id": "eis",
+      "title": "Enterprise Information Systems",
+      "titleAr": "أنظمة معلومات المؤسسات",
+      "accent": "#a78bfa",
+      "examDate": null,
+      "chapters": []
+    },
+    {
+      "id": "ebusiness",
+      "title": "E-Business",
+      "titleAr": "الأعمال الإلكترونية",
+      "accent": "#34d399",
+      "examDate": null,
+      "chapters": []
+    },
+    {
+      "id": "it-risk-security",
+      "title": "IT Risk & Security Management",
+      "titleAr": "إدارة مخاطر وأمن تكنولوجيا المعلومات",
+      "accent": "#fb7185",
+      "examDate": null,
+      "chapters": []
+    },
+    {
+      "id": "govtech",
+      "title": "GovTech & Public Finance",
+      "titleAr": "GovTech والمالية العامة",
+      "accent": "#fbbf24",
+      "examDate": null,
+      "chapters": []
+    }
+  ]
+}
