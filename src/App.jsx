@@ -267,7 +267,7 @@ export default function App() {
   const activeChapter = activeChapterId ? chaptersById[activeChapterId] : null;
 
   return (
-    <div className="min-h-screen bg-[#090a0d] text-zinc-100">
+    <div className="min-h-screen overflow-x-clip bg-[#090a0d] text-zinc-100">
       <TopBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -283,7 +283,7 @@ export default function App() {
       />
 
       {activeChapter ? (
-        <div className="mx-auto flex max-w-[1440px]">
+        <div className="mx-auto flex w-full max-w-[1440px]">
           <Sidebar
             activeChapterId={activeChapter.id}
             completedChapters={store.completedChapters}
@@ -313,7 +313,7 @@ export default function App() {
           </main>
         </div>
       ) : (
-        <main>
+        <main className="w-full min-w-0">
           <Dashboard
             completedChapters={store.completedChapters}
             quizResults={store.quizResults}

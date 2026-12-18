@@ -108,9 +108,9 @@ export default function Dashboard({
   };
 
   return (
-    <div className="mx-auto max-w-[1320px] space-y-8 px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-8 px-4 py-6 sm:px-6 sm:py-8">
       {/* Exam Countdown Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#12151e] via-[#0f1117] to-[#0b0d12] p-5 sm:p-6">
+      <section className="relative w-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#12151e] via-[#0f1117] to-[#0b0d12] p-5 sm:p-6">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sky-500/10 blur-3xl" />
 
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -123,7 +123,7 @@ export default function Dashboard({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-4 rounded-xl border border-white/[0.08] bg-black/30 px-4 py-2.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-white/[0.08] bg-black/30 px-4 py-2.5">
               <div>
                 <p className="text-[11px] text-zinc-500">Lectures Done</p>
                 <p className="font-mono text-sm font-semibold text-zinc-100">
@@ -160,8 +160,8 @@ export default function Dashboard({
       </section>
 
       {/* Course Cards Grid */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
+      <section className="w-full min-w-0 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold tracking-tight text-zinc-100">Courses</h2>
             <p className="text-xs text-zinc-500">
@@ -176,7 +176,7 @@ export default function Dashboard({
             No courses match your search filter.
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid w-full min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filteredCourses.map((course) => {
               const total = course.resolvedChapters.length;
               const completed = course.resolvedChapters.filter((ch) => completedChapters[ch.id]).length;
@@ -207,7 +207,7 @@ export default function Dashboard({
                       handleOpenCourse(course);
                     }
                   }}
-                  className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111319] p-5 transition ${
+                  className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111319] p-5 transition ${
                     hasChapters
                       ? 'cursor-pointer hover:border-white/20 hover:bg-[#151820]'
                       : 'opacity-85'
@@ -271,8 +271,8 @@ export default function Dashboard({
                   </div>
 
                   {/* Card Footer Stats */}
-                  <div className="mt-5 flex items-center justify-between border-t border-white/[0.06] pt-3.5 text-xs">
-                    <div className="flex items-center gap-4">
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-white/[0.06] pt-3.5 text-xs">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                       <span className="inline-flex items-center gap-1.5 text-zinc-400">
                         <CheckCircle2 className="h-3.5 w-3.5 text-zinc-500" />
                         <span className="font-mono text-zinc-200">
@@ -312,7 +312,7 @@ export default function Dashboard({
       </section>
 
       {/* Mistake Vault Card */}
-      <section className="rounded-2xl border border-white/[0.08] bg-[#111319] p-5 sm:p-6">
+      <section className="w-full min-w-0 rounded-2xl border border-white/[0.08] bg-[#111319] p-5 sm:p-6">
         <div className="flex flex-col gap-3 border-b border-white/[0.07] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-400">

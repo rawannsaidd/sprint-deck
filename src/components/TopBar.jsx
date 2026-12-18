@@ -155,9 +155,9 @@ export default function TopBar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#090a0d]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2.5 sm:h-14 sm:flex-nowrap sm:gap-3 sm:px-6 sm:py-0">
         {/* Left: Mobile Sidebar Toggle + Brand */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
           {showSidebarToggle && (
             <button
               type="button"
@@ -171,7 +171,7 @@ export default function TopBar({
           <button
             type="button"
             onClick={onNavigateDashboard}
-            className="group flex items-center gap-2.5 rounded-lg py-1 pr-2 text-left transition hover:opacity-90"
+            className="group flex items-center gap-2 rounded-lg py-1 pr-0 text-left transition hover:opacity-90 sm:gap-2.5 sm:pr-2"
           >
             <div className="flex shrink-0 items-center whitespace-nowrap">
 
@@ -185,7 +185,7 @@ export default function TopBar({
         </div>
 
         {/* Center: Quick Search Filter */}
-        <div ref={searchBoxRef} className="relative flex-1 max-w-md">
+        <div ref={searchBoxRef} className="relative order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1 sm:max-w-md">
           <div className="relative flex items-center">
             <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-zinc-500" />
             <input
@@ -257,13 +257,13 @@ export default function TopBar({
         </div>
 
         {/* Right: Minimalist 25/5 Pomodoro Focus Timer */}
-        <div ref={timerMenuRef} className="relative flex items-center gap-1.5">
-          <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-zinc-900/90 px-2 py-1">
+        <div ref={timerMenuRef} className="relative flex shrink-0 items-center gap-1.5">
+          <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-zinc-900/90 px-1.5 py-1 sm:gap-1.5 sm:px-2">
             <button
               type="button"
               onClick={() => onPomodoroSwitchMode(isFocus ? 'break' : 'focus')}
               title={isFocus ? 'Switch to 5m Break' : 'Switch to 25m Focus'}
-              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition ${
+              className={`inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[11px] font-medium transition sm:px-2 ${
                 isFocus
                   ? 'bg-sky-500/15 text-sky-300 hover:bg-sky-500/25'
                   : 'bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
@@ -273,7 +273,7 @@ export default function TopBar({
               <span className="hidden md:inline">{isFocus ? 'Focus' : 'Break'}</span>
             </button>
 
-            <span className="min-w-[48px] text-center font-mono text-xs font-semibold tabular-nums text-zinc-100">
+            <span className="min-w-[42px] text-center font-mono text-xs font-semibold tabular-nums text-zinc-100 sm:min-w-[48px]">
               {formatClock(pomodoro.secondsLeft)}
             </span>
 
