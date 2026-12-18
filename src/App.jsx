@@ -7,6 +7,7 @@ import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
 import ChapterView from './components/ChapterView';
 import ExamSettingsModal from './components/ExamSettingsModal';
+import Footer from './components/Footer';
 
 export default function App() {
   const [store, setStore] = useState(() => loadPersistedState());
@@ -267,7 +268,7 @@ export default function App() {
   const activeChapter = activeChapterId ? chaptersById[activeChapterId] : null;
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#090a0d] text-zinc-100">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#090a0d] text-zinc-100">
       <TopBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -283,7 +284,7 @@ export default function App() {
       />
 
       {activeChapter ? (
-        <div className="mx-auto flex w-full max-w-[1440px]">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1">
           <Sidebar
             activeChapterId={activeChapter.id}
             completedChapters={store.completedChapters}
@@ -313,7 +314,7 @@ export default function App() {
           </main>
         </div>
       ) : (
-        <main className="w-full min-w-0">
+        <main className="w-full min-w-0 flex-1">
           <Dashboard
             completedChapters={store.completedChapters}
             quizResults={store.quizResults}
@@ -328,6 +329,8 @@ export default function App() {
           />
         </main>
       )}
+
+      <Footer />
 
       {examModalOpen && (
         <ExamSettingsModal
