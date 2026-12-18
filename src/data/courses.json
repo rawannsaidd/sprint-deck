@@ -99,7 +99,19 @@
       "titleAr": "إدارة مخاطر وأمن تكنولوجيا المعلومات",
       "accent": "#fb7185",
       "examDate": null,
-      "chapters": []
+      "chapters": [
+        "it-risk-l01",
+        "it-risk-l02",
+        "it-risk-l03",
+        "it-risk-l04",
+        "it-risk-l05",
+        "it-risk-l06",
+        "it-risk-l07",
+        "it-risk-l08",
+        "it-risk-l09",
+        "it-risk-l10",
+        "it-risk-qb01"
+      ]
     },
     {
       "id": "govtech",
