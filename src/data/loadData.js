@@ -11,28 +11,63 @@ const rawChapters = Object.entries(chapterModules).map(([filePath, mod]) => {
   };
 });
 
-// Build lookup map of chapters by ID
-export const chaptersById = rawChapters.reduce((acc, chapter) => {
+// Build lookup map of JSON chapters by ID
+const jsonChaptersById = rawChapters.reduce((acc, chapter) => {
   if (chapter?.id) {
     acc[chapter.id] = chapter;
   }
   return acc;
 }, {});
 
+export function isPdfChapter(chapter) {
+  return Boolean(chapter && (chapter.type === 'pdf' || chapter.pdfUrl));
+}
+
+export function resolvePdfUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  if (/^(https?:)?\/\//i.test(trimmed) || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) {
+    return trimmed;
+  }
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  if (normalizedBase !== '/' && trimmed.startsWith(normalizedBase)) {
+    return trimmed;
+  }
+  const cleanPath = trimmed.replace(/^\/+/, '');
+  return `${normalizedBase}${cleanPath}`;
+}
+
 export const examPeriodFallbackDays =
   typeof coursesConfig.examPeriodFallbackDays === 'number' && coursesConfig.examPeriodFallbackDays > 0
     ? coursesConfig.examPeriodFallbackDays
     : 14;
 
-// Attach chapters to each course: honor explicit order in courses.json first,
+// Attach chapters and inline PDF items to each course: honor explicit order in courses.json first,
 // then append any newly added JSON files matching courseId sorted by order/id.
 export const courses = (coursesConfig.courses || []).map((course) => {
-  const explicitIds = Array.isArray(course.chapters) ? course.chapters : [];
-  const explicitChapters = explicitIds
-    .map((id) => chaptersById[id])
-    .filter((ch) => ch && ch.courseId === course.id);
+  const explicitEntries = Array.isArray(course.chapters) ? course.chapters : [];
+  const explicitChapters = [];
+  const explicitSet = new Set();
 
-  const explicitSet = new Set(explicitChapters.map((ch) => ch.id));
+  for (const entry of explicitEntries) {
+    if (typeof entry === 'string') {
+      const ch = jsonChaptersById[entry];
+      if (ch && ch.courseId === course.id && !explicitSet.has(ch.id)) {
+        explicitChapters.push(ch);
+        explicitSet.add(ch.id);
+      }
+    } else if (entry && typeof entry === 'object' && entry.id && !explicitSet.has(entry.id)) {
+      const normalizedItem = {
+        ...entry,
+        courseId: entry.courseId || course.id,
+        type: entry.type || (entry.pdfUrl ? 'pdf' : undefined),
+      };
+      explicitChapters.push(normalizedItem);
+      explicitSet.add(normalizedItem.id);
+    }
+  }
 
   const autoDiscoveredChapters = rawChapters
     .filter((ch) => ch?.courseId === course.id && !explicitSet.has(ch.id))
@@ -54,5 +89,16 @@ export const coursesById = courses.reduce((acc, course) => {
   return acc;
 }, {});
 
-// Flat list of all chapters ordered by their parent course and chapter order
+// Flat list of all chapters/items ordered by their parent course and chapter order
 export const allChapters = courses.flatMap((course) => course.resolvedChapters);
+
+// Unified lookup map including both JSON chapters and inline PDF items from courses.json
+export const chaptersById = allChapters.reduce(
+  (acc, chapter) => {
+    if (chapter?.id) {
+      acc[chapter.id] = chapter;
+    }
+    return acc;
+  },
+  { ...jsonChaptersById }
+);

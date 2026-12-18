@@ -8,13 +8,17 @@
       "accent": "#38bdf8",
       "examDate": null,
       "chapters": [
-        "stat-ch01",
-        "stat-ch02",
-        "stat-ch03",
-        "stat-ch04",
-        "stat-ch05",
-        "stat-ch06",
-        "stat-review"
+        "stat-l01",
+        "stat-l02",
+        "stat-l03",
+        "stat-l04",
+        "stat-l05",
+        "stat-l06",
+        "stat-l07",
+        "stat-l08",
+        "stat-l09",
+        "stat-l10",
+        "stat-l11"
       ]
     },
     {
@@ -23,7 +27,40 @@
       "titleAr": "أنظمة معلومات المؤسسات",
       "accent": "#a78bfa",
       "examDate": null,
-      "chapters": []
+      "chapterNotes": [
+        {
+          "beforeChapterId": "eis-l07",
+          "text": "ملاحظة: المحاضرة 6 مش مرفوعة على المنصة — الترقيم مطابق للمنصة."
+        }
+      ],
+      "chapters": [
+        "eis-l01",
+        "eis-l02",
+        "eis-l03",
+        "eis-l04",
+        "eis-l05",
+        "eis-l07",
+        "eis-l08",
+        "eis-l09",
+        "eis-l10",
+        "eis-l11",
+        "eis-s01",
+        "eis-s02",
+        "eis-s03",
+        "eis-s04",
+        "eis-s05",
+  {
+    "id": "eis-diagrams-pdf",
+    "type": "pdf",
+    "title": " ملخص نظم المعلومات",
+    "subtitle": "عرض PDF مباشر",
+    "sourceRef": "PDF Diagrams",
+    "estimatedMinutes": 15,
+    "pdfUrl": "pdfs/eis/ملخص نظم معلومات ادارية.pdf"
+  },
+        "eis-qb01",
+        "eis-qb02"
+      ]
     },
     {
       "id": "ebusiness",
@@ -31,7 +68,30 @@
       "titleAr": "الأعمال الإلكترونية",
       "accent": "#34d399",
       "examDate": null,
-      "chapters": []
+      "chapterNotes": [
+        {
+          "beforeChapterId": "ebiz-l10",
+          "text": "ملاحظة: المحاضرة 8 مش مرفوعة على المنصة — الترقيم مطابق للمنصة."
+        },
+        {
+          "beforeChapterId": "ebiz-l10",
+          "text": "ملاحظة: المحاضرة 9 مش مرفوعة على المنصة — الترقيم مطابق للمنصة."
+        }
+      ],
+      "chapters": [
+        "ebiz-l01",
+        "ebiz-l02",
+        "ebiz-l03",
+        "ebiz-l04",
+        "ebiz-l05",
+        "ebiz-l06",
+        "ebiz-l07",
+        "ebiz-l10",
+        "ebiz-l11",
+        "ebiz-l12",
+        "ebiz-l13",
+        "ebiz-crm"
+      ]
     },
     {
       "id": "it-risk-security",

@@ -11,7 +11,7 @@ import {
   Settings2,
   X,
 } from 'lucide-react';
-import { allChapters, coursesById } from '../data/loadData';
+import { allChapters, coursesById, isPdfChapter } from '../data/loadData';
 
 function formatClock(totalSeconds) {
   const mins = Math.floor(totalSeconds / 60);
@@ -101,7 +101,7 @@ export default function TopBar({
           label: ch.title,
           sublabel: course?.title || ch.courseId,
           accent: course?.accent || '#38bdf8',
-          kind: 'Chapter',
+          kind: isPdfChapter(ch) ? 'PDF' : 'Chapter',
         });
       }
 

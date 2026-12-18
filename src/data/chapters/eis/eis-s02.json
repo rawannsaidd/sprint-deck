@@ -1,0 +1,387 @@
+{
+  "id": "eis-s02",
+  "courseId": "eis",
+  "order": 12,
+  "title": "سكشن 2: أساسيات لغة SQL وأمر SELECT",
+  "subtitle": "مفهوم SQL وأوامرها الأساسية، استرجاع البيانات بـ SELECT * وأعمدة محددة، وتصفية النتائج بـ WHERE والشروط المنطقية",
+  "sourceRef": "سكشن 2 اساسيات لغة SQL.pdf (الشرائح 1–12)",
+  "estimatedMinutes": 30,
+  "overview": {
+    "summary": "السكشن الثاني بيدخلك مباشرة في لغة SQL اللي بنتعامل بيها مع قواعد البيانات وإدارتها في PostgreSQL على قاعدة بيانات Northwind العملية. البداية بتوضح الأوامر الأربعة الأساسية في SQL: `SELECT` (عرض البيانات)، `INSERT` (إضافة البيانات)، `UPDATE` (تعديل البيانات)، و `DELETE` (حذف البيانات).\n\nبعد كده بنركز على أمر `SELECT` وإزاي تعرض الجدول كامل باستخدام النجمة (`SELECT * FROM ...`) أو تعرض أعمدة محددة فقط (`SELECT col1, col2 FROM ...`). وفي الجزء الأهم من السكشن بنتعلم التصفية باستخدام جملة `WHERE` مع معاملات المقارنة (`=`, `<>`, `>`, `<=`)، المعاملات المنطقية (`AND`, `OR`)، مقارنة التواريخ (`DATE '1993-01-01'`)، ومعاملات البحث المتقدمة مثل `IN` و `BETWEEN` و `LIKE 'A%'`.",
+    "takeaways": [
+      "SQL هي اللغة المستخدمة للتعامل مع قواعد البيانات وإدارتها؛ وأهم أوامرها الأربعة: SELECT (عرض)، INSERT (إضافة)، UPDATE (تعديل)، DELETE (حذف).",
+      "الصيغة العامة للاستعلام: `SELECT <columns> FROM <table> WHERE <condition>;`.",
+      "استخدام `*` بعد `SELECT` يعرض جميع الأعمدة والبيانات في الجدول، بينما كتابة أسماء الأعمدة يفصل بينها بفاصلة `,` لعرض أعمدة محددة فقط.",
+      "جملة `WHERE` تُستخدم لتصفية الصفوف بناءً على شرط معين؛ ونستخدم `<>` للتعبير عن «لا يساوي» في SQL (مثل `WHERE category_id <> 1`).",
+      "`AND` تشترط تحقق كل الشروط معاً (مثل نطاق سعر `unit_price >= 10 AND unit_price <= 50`)، بينما `OR` يكفي تحقق أي شرط منهما (مثل `country = 'USA' OR country = 'UK'`).",
+      "`IN ('Germany', 'France', 'UK')` تختصر عدة شروط `OR`، و `BETWEEN 10 AND 40` تحدد نطاقاً شاملاً للحدين، و `LIKE 'A%'` تبحث عن النصوص التي تبدأ بحرف A."
+    ]
+  },
+  "concepts": [
+    {
+      "id": "eis-s02-c1",
+      "title": "مفهوم لغة SQL وأوامرها الأساسية الأربعة (شريحة 3)",
+      "tag": "مفهوم SQL",
+      "explanation": "لغة SQL هي اللغة المستخدمة للتعامل مع قواعد البيانات وإدارتها؛ تساعدنا في إضافة البيانات وتعديلها وحذفها وعرضها.\n\n• أهم 4 أوامر في SQL (كما وردت في شريحة 3):\n1) `SELECT` — عرض البيانات:\n```sql\nSELECT * FROM Students;\n```\n2) `INSERT` — إضافة البيانات:\n```sql\nINSERT INTO Students (Name, Age)\nVALUES ('Ahmed', 20);\n```\n3) `UPDATE` — تعديل البيانات:\n```sql\nUPDATE Students\nSET Age = 21\nWHERE Name = 'Ahmed';\n```\n4) `DELETE` — حذف البيانات:\n```sql\nDELETE FROM Students\nWHERE Name = 'Ahmed';\n```",
+      "analogy": "لو قاعدة البيانات هي جدول درجات الطلاب، فأمر `SELECT` عامل زي إنك تفتح الكشف تبص فيه، و `INSERT` إنك تسجل طالب جديد، و `UPDATE` إنك تصحح عمر طالب مكتوب غلط، و `DELETE` إنك تشطب سطر طالب من الكشف (ولازم تحدد `WHERE` وإلا هيتعدل أو يتحذف الكل!).",
+      "keywords": [
+        {
+          "term": "SELECT",
+          "definition": "أمر عرض واسترجاع البيانات من جداول قاعدة البيانات."
+        },
+        {
+          "term": "INSERT INTO ... VALUES",
+          "definition": "أمر إضافة صفوف/بيانات جديدة إلى الجدول."
+        },
+        {
+          "term": "UPDATE ... SET",
+          "definition": "أمر تعديل بيانات موجودة بالفعل في الجدول (غالباً مع WHERE لتحديد الصفوف)."
+        },
+        {
+          "term": "DELETE FROM",
+          "definition": "أمر حذف صفوف من الجدول وفق شرط WHERE."
+        }
+      ]
+    },
+    {
+      "id": "eis-s02-c2",
+      "title": "عرض البيانات باستخدام SELECT * وأعمدة محددة (شرائح 4–7)",
+      "tag": "أمر SELECT",
+      "explanation": "يُستخدم الأمر `SELECT` لعرض البيانات الموجودة داخل جداول قاعدة البيانات، ويُكتب اسم الجدول بعد الكلمة المحجوزة `FROM`.\n\n• الخيار الأول: عرض جميع الأعمدة والبيانات باستخدام `*`:\n```sql\nSELECT * FROM Students;\n```\nومثاله العملي في قاعدة بيانات Northwind على pgAdmin:\n```sql\nselect * from categories;\nselect * from customers;\n```\n\n• الخيار الثاني: عرض أعمدة محددة فقط:\nنكتب أسماء الأعمدة المطلوبة مفصولة بفاصلة `,` بدل `*`:\n```sql\nSELECT Name, Age FROM Students;\n```\nوفي قاعدة بيانات Northwind (شريحة 7):\n```sql\nSELECT customer_id, company_name FROM customers;\n```\nده بيعرض عمودين فقط (`customer_id` و `company_name`) لكل الصفوف في جدول العملاء (مثل `ALFKI` — `Alfreds Futterkiste`).",
+      "analogy": "النجمة `*` معناها «هاتلي كل أعمدة الجدول كلها زي ما هي»، بينما تحديد أسماء الأعمدة مثل `SELECT customer_id, company_name` معناه «هاتلي العمودين دول بس عشان النتيجة تبقى مركزة وسريعة القراءة».",
+      "keywords": [
+        {
+          "term": "SELECT *",
+          "definition": "عرض جميع الأعمدة والصفوف الموجودة داخل الجدول المذكور بعد FROM."
+        },
+        {
+          "term": "FROM",
+          "definition": "تحدد اسم الجدول الذي نسترجع منه البيانات."
+        }
+      ]
+    },
+    {
+      "id": "eis-s02-c3",
+      "title": "تصفية البيانات باستخدام WHERE ومعاملات المقارنة (شرائح 8–9)",
+      "tag": "شرط WHERE",
+      "explanation": "نستخدم الشروط في الاستعلامات لعرض البيانات بناءً على معايير معينة، بدلاً من عرض جميع الصفوف الموجودة في الجدول، وذلك باستخدام الكلمة المحجوزة `WHERE`:\n```sql\nSELECT اسم_العمود FROM اسم_الجدول WHERE الشرط;\n```\n\n• أمثلة عملية على معاملات المقارنة من قاعدة Northwind:\n1) أكبر من `>` (المنتجات التي سعرها أكبر من 20):\n```sql\nSELECT product_name, unit_price FROM products\nWHERE unit_price > 20;\n```\n2) يساوي `=` (المنتجات التي نفدت من المخازن أي كميتها = 0، أو عملاء أمريكا، أو عنوان الاتصال Owner):\n```sql\nSELECT product_name, units_in_stock FROM products\nWHERE units_in_stock = 0;\n\nSELECT customer_id, company_name, country FROM customers\nWHERE country = 'USA';\n\nSELECT customer_id, company_name FROM customers\nWHERE contact_title = 'Owner';\n```\n3) لا يساوي `<>` (المنتجات التي تصنيفها لا يساوي 1):\n```sql\nSELECT product_name, category_id FROM products\nWHERE category_id <> 1;\n```\n4) مقارنة التواريخ `DATE` (الموظفون المعينون قبل عام 1993):\n```sql\nSELECT employee_id, first_name FROM employees\nWHERE hire_date < DATE '1993-01-01';\n```\nلاحظ أن النصوص والتواريخ تُوضع داخل علامتي تنصيص مفردتين `'...'`، بينما الأرقام تُكتب مباشرة بدون علامات تنصيص.",
+      "analogy": "جملة `WHERE` عاملة زي مصفاة القهوة: جدول `products` فيه كل المنتجات، بس `WHERE unit_price > 20` بتعدّي لك فقط الصفوف اللي سعرها فوق 20 وترفض الباقي.",
+      "keywords": [
+        {
+          "term": "WHERE",
+          "definition": "جملة في SQL تحدد الشرط الذي يجب أن يتحقق في الصف لكي يظهر في نتيجة الاستعلام."
+        },
+        {
+          "term": "<>",
+          "definition": "معامل المقارنة «لا يساوي» في SQL (مثل WHERE category_id <> 1)."
+        },
+        {
+          "term": "DATE 'YYYY-MM-DD'",
+          "definition": "صيغة كتابة قيمة تاريخ للمقارنة في PostgreSQL مثل WHERE hire_date < DATE '1993-01-01'."
+        }
+      ]
+    },
+    {
+      "id": "eis-s02-c4",
+      "title": "الشروط المركبة والبحث المتقدم: AND / OR / IN / BETWEEN / LIKE (شرائح 8–11)",
+      "tag": "الشروط المتقدمة",
+      "explanation": "لربط أكثر من شرط أو البحث بنطاقات وقوائم وأنماط نصية نستخدم:\n\n1) المعامل المنطقي `AND` (يجب تحقق الشرطين معاً):\n```sql\nSELECT product_name, unit_price FROM products\nWHERE unit_price >= 10 AND unit_price <= 50;\n```\n\n2) المعامل المنطقي `OR` (يكفي تحقق أحد الشرطين):\n```sql\nSELECT * FROM customers\nWHERE country = 'USA' OR country = 'UK';\n```\n\n3) المعامل `IN` (مقارنة العمود بقائمة قيم متعددة — بديل أنظف لـ OR المتكررة):\n```sql\nSELECT company_name, country FROM customers\nWHERE country IN ('Germany', 'France', 'UK');\n```\n\n4) المعامل `BETWEEN ... AND ...` (تحديد نطاق قيمي شامل للحدين):\n```sql\nSELECT product_name, unit_price FROM products\nWHERE unit_price BETWEEN 10 AND 40;\n```\n\n5) المعامل `LIKE` للبحث بنمط نصي (Pattern Matching) مع الرمز `%`:\nعرض أسماء الشركات التي يبدأ اسمها بحرف `A`:\n```sql\nSELECT company_name FROM customers\nWHERE company_name LIKE 'A%';\n```\nالرمز `%` بعد الحرف `A` معناه: حرف `A` في البداية ثم أي عدد من الحروف بعده.",
+      "analogy": "`AND` زي شرط القبول في وظيفة: لازم «خريج حاسبات AND إنجليزي ممتاز» (الشرطين معاً). أما `OR` زي وسيلة الدفع: «كاش OR فيزا» (أي واحدة تكفي). و `IN ('Germany', 'France', 'UK')` بدل ما تكتب `country = ... OR country = ...` تلات مرات!",
+      "keywords": [
+        {
+          "term": "AND vs OR",
+          "definition": "AND تشترط تحقق جميع الشروط معاً في الصف، بينما OR يكفي فيها تحقق شرط واحد على الأقل."
+        },
+        {
+          "term": "IN (...)",
+          "definition": "تتحقق من وجود قيمة العمود ضمن قائمة قيم محددة مثل ('Germany', 'France', 'UK')."
+        },
+        {
+          "term": "BETWEEN a AND b",
+          "definition": "تختار القيم الواقعة في النطاق من a إلى b (شاملاً الحدين)."
+        },
+        {
+          "term": "LIKE 'A%'",
+          "definition": "للبحث النصي بالأنماط؛ الرمز % يمثل صفر أو أكثر من أي أحرف (هنا: يبدأ بحرف A)."
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "eis-s02-t1",
+      "title": "أوامر SQL الأربعة الأساسية (شريحة 3)",
+      "caption": "ملخص سريع لأوامر عرض وإضافة وتعديل وحذف البيانات.",
+      "headers": ["الأمر", "الوظيفة", "مثال SQL"],
+      "rows": [
+        ["SELECT", "عرض البيانات", "SELECT * FROM Students;"],
+        ["INSERT", "إضافة البيانات", "INSERT INTO Students (Name, Age) VALUES ('Ahmed', 20);"],
+        ["UPDATE", "تعديل البيانات", "UPDATE Students SET Age = 21 WHERE Name = 'Ahmed';"],
+        ["DELETE", "حذف البيانات", "DELETE FROM Students WHERE Name = 'Ahmed';"]
+      ]
+    },
+    {
+      "id": "eis-s02-t2",
+      "title": "معاملات وشروط WHERE في PostgreSQL (شرائح 8–11)",
+      "caption": "مرجع عملي لكل معاملات التصفية المستخدمة في السكشن.",
+      "headers": ["المعامل / الكلمة", "المعنى", "مثال تطبيقي من Northwind"],
+      "rows": [
+        ["=", "يساوي", "WHERE country = 'USA'"],
+        ["<>", "لا يساوي", "WHERE category_id <> 1"],
+        ["> / <=", "أكبر من / أصغر من أو يساوي", "WHERE unit_price > 20 / WHERE unit_price <= 20"],
+        ["AND", "تحقق جميع الشروط معاً", "WHERE unit_price >= 10 AND unit_price <= 50"],
+        ["OR", "تحقق أحد الشروط", "WHERE country = 'USA' OR country = 'UK'"],
+        ["IN (...)", "ضمن قائمة قيم", "WHERE country IN ('Germany', 'France', 'UK')"],
+        ["BETWEEN ... AND", "نطاق قيم بين حدين", "WHERE unit_price BETWEEN 10 AND 40"],
+        ["LIKE 'A%'", "مطابقة نمط نصي (يبدأ بـ A)", "WHERE company_name LIKE 'A%'"],
+        ["DATE '...'", "مقارنة التواريخ", "WHERE hire_date < DATE '1993-01-01'"]
+      ]
+    },
+    {
+      "id": "eis-s02-t3",
+      "title": "عينة من ناتج جدول customers في Northwind (شرائح 6–7)",
+      "caption": "عينة صفوف من لقطات pgAdmin لتنفيذ SELECT * و SELECT customer_id, company_name.",
+      "headers": ["customer_id", "company_name", "contact_title", "city", "country"],
+      "rows": [
+        ["ALFKI", "Alfreds Futterkiste", "Sales Representative", "Berlin", "Germany"],
+        ["ANATR", "Ana Trujillo Emparedados y hela...", "Owner", "México D.F.", "Mexico"],
+        ["ANTON", "Antonio Moreno Taquería", "Owner", "México D.F.", "Mexico"],
+        ["AROUT", "Around the Horn", "Sales Representative", "London", "UK"]
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "id": "eis-s02-ex1",
+      "title": "حل تمارين التطبيق العملي (شريحة 11) على قاعدة بيانات Northwind",
+      "problem": "اكتب استعلامات SQL لكل من الطلبات الثلاثة التالية:\n1) عرض أرقام وأسماء شركات الشحن (shippers) التي رقمها لا يساوي 2.\n2) عرض أسماء المنتجات وأسعارها التي سعرها بين 15 و 40.\n3) عرض أسماء المنتجات وأسعارها التي سعرها أقل من أو يساوي 20.",
+      "steps": [
+        "الطلب (1): نستعلم من جدول `shippers` عن `shipper_id, company_name` ونستخدم معامل عدم المساواة `<>`:\nSELECT shipper_id, company_name FROM shippers WHERE shipper_id <> 2;",
+        "الطلب (2): نستعلم من جدول `products` عن `product_name, unit_price` ونستخدم `BETWEEN 15 AND 40`:\nSELECT product_name, unit_price FROM products WHERE unit_price BETWEEN 15 AND 40;",
+        "الطلب (3): نستعلم من جدول `products` عن `product_name, unit_price` ونستخدم `<=`:\nSELECT product_name, unit_price FROM products WHERE unit_price <= 20;"
+      ],
+      "answer": "كل استعلام يحدد الأعمدة المطلوبة بعد `SELECT` واسم الجدول بعد `FROM` والشرط المناسب بعد `WHERE` مع إنهاء الجملة بفاصلة منقوطة `;`."
+    },
+    {
+      "id": "eis-s02-ex2",
+      "title": "حل أسئلة التكليف المطلوب (شريحة 12) على قاعدة بيانات Northwind",
+      "problem": "باستخدام قاعدة بيانات Northwind، اكتب استعلام SQL لكل من:\n1) عرض جميع البيانات الموجودة في جدول `categories`.\n2) عرض أسماء المنتجات وأسعارها للمنتجات التي سعرها أقل من 25.\n3) عرض أسماء الموظفين الموجودين في مدينة `London`.\n4) عرض بيانات العملاء الموجودين في `USA` أو `Germany`.\n5) عرض المنتجات التي رقم تصنيفها لا يساوي 2.",
+      "steps": [
+        "1) جميع بيانات جدول categories:\nSELECT * FROM categories;",
+        "2) المنتجات التي سعرها أقل من 25:\nSELECT product_name, unit_price FROM products WHERE unit_price < 25;",
+        "3) الموظفون في مدينة London (من جدول employees):\nSELECT first_name, last_name FROM employees WHERE city = 'London';",
+        "4) العملاء في USA أو Germany (باستخدام OR أو IN):\nSELECT * FROM customers WHERE country = 'USA' OR country = 'Germany';",
+        "5) المنتجات التي رقم تصنيفها لا يساوي 2:\nSELECT product_name, category_id FROM products WHERE category_id <> 2;"
+      ],
+      "answer": "تُنفّذ الاستعلامات الخمسة في Query Tool داخل pgAdmin بالضغط على F5، مع وضع القيم النصية مثل 'London' و 'USA' بين علامتي تنصيص مفردتين."
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "fc-01",
+      "front": "ما هي الأوامر الأربعة الأساسية في SQL ووظيفة كل منها؟",
+      "back": "SELECT (عرض البيانات)، INSERT (إضافة البيانات)، UPDATE (تعديل البيانات)، DELETE (حذف البيانات).",
+      "hint": "عرض - إضافة - تعديل - حذف"
+    },
+    {
+      "id": "fc-02",
+      "front": "ما الفرق بين `SELECT * FROM customers;` و `SELECT customer_id, company_name FROM customers;`؟",
+      "back": "الأولى تستخدم `*` لعرض جميع الأعمدة والصفوف في الجدول، بينما الثانية تعرض العمودين المحددين فقط (customer_id و company_name).",
+      "hint": "النجمة * vs أسماء أعمدة محددة"
+    },
+    {
+      "id": "fc-03",
+      "front": "ما وظيفة جملة `WHERE` في استعلام `SELECT`؟",
+      "back": "تصفية الصفوف وعرض البيانات بناءً على شرط أو معيار محدد بدلاً من عرض كل الصفوف.",
+      "hint": "تحديد الشرط"
+    },
+    {
+      "id": "fc-04",
+      "front": "كيف نكتب شرط «لا يساوي» في SQL كما ورد في السكشن؟",
+      "back": "باستخدام المعامل `<>` مثل: `WHERE category_id <> 1;` أو `WHERE shipper_id <> 2;`.",
+      "hint": "أصغر من وأكبر من متقابلين"
+    },
+    {
+      "id": "fc-05",
+      "front": "ما الفرق بين `AND` و `OR` في جملة `WHERE`؟",
+      "back": "`AND` تشترط تحقق جميع الشروط معاً لكي يظهر الصف، بينما `OR` يكفي فيها تحقق شرط واحد على الأقل.",
+      "hint": "الكل معاً vs واحد على الأقل"
+    },
+    {
+      "id": "fc-06",
+      "front": "متى نستخدم المعامل `IN`؟ اذكر مثالاً.",
+      "back": "عند التحقق من تطابق العمود مع أي قيمة داخل قائمة متعددة بدل تكرار OR، مثل: `WHERE country IN ('Germany', 'France', 'UK');`.",
+      "hint": "قائمة قيم داخل أقواس"
+    },
+    {
+      "id": "fc-07",
+      "front": "ما وظيفة المعامل `BETWEEN`؟ اكتب مثالاً.",
+      "back": "يحدد نطاقاً قيمياً بين حد أدنى وحد أعلى (شاملاً الحدين)، مثل: `WHERE unit_price BETWEEN 10 AND 40;`.",
+      "hint": "بديل مختصر لـ >= AND <="
+    },
+    {
+      "id": "fc-08",
+      "front": "ماذا يفعل الشرط `WHERE company_name LIKE 'A%'`؟",
+      "back": "يعرض الشركات التي يبدأ اسمها بحرف `A` متبوعاً بأي عدد من الأحرف (الرمز `%` يمثل أي سلسلة أحرف).",
+      "hint": "البحث بنمط نصي"
+    },
+    {
+      "id": "fc-09",
+      "front": "كيف نكتب مقارنة تاريخ الموظفين المعينين قبل 1 يناير 1993؟",
+      "back": "`WHERE hire_date < DATE '1993-01-01';` (باستخدام الكلمة `DATE` ثم التاريخ بصيغة YYYY-MM-DD بين علامتي تنصيص).",
+      "hint": "DATE 'YYYY-MM-DD'"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-01",
+      "question": "أي أمر من أوامر SQL التالية يُستخدم لاسترجاع وعرض البيانات من الجداول؟",
+      "options": [
+        "INSERT",
+        "UPDATE",
+        "SELECT",
+        "DELETE"
+      ],
+      "correctIndex": 2,
+      "explanation": "الأمر `SELECT` يُستخدم لعرض البيانات، بينما `INSERT` للإضافة، `UPDATE` للتعديل، و `DELETE` للحذف (شريحة 3)."
+    },
+    {
+      "id": "q-02",
+      "question": "ماذا تعني النجمة `*` في الاستعلام `SELECT * FROM categories;`؟",
+      "options": [
+        "حذف جميع الصفوف من الجدول",
+        "عرض العمود الأول فقط",
+        "عرض جميع الأعمدة والبيانات الموجودة في الجدول",
+        "ترتيب الجدول تصاعدياً"
+      ],
+      "correctIndex": 2,
+      "explanation": "وفق شريحة 4: لعرض الجدول كامل بجميع أعمدته وبياناته نستخدم النجمة `*` بعد `SELECT`."
+    },
+    {
+      "id": "q-03",
+      "question": "ما الاستعلام الصحيح لعرض عمودي `customer_id` و `company_name` فقط من جدول `customers`؟",
+      "options": [
+        "SELECT * FROM customers (customer_id, company_name);",
+        "SELECT customer_id, company_name FROM customers;",
+        "DISPLAY customer_id, company_name IN customers;",
+        "FROM customers SELECT customer_id AND company_name;"
+      ],
+      "correctIndex": 1,
+      "explanation": "في SQL نكتب أسماء الأعمدة المطلوبة بعد `SELECT` مفصولة بفاصلة `,` ثم `FROM` وبعدها اسم الجدول (شريحة 7)."
+    },
+    {
+      "id": "q-04",
+      "question": "ما وظيفة الكلمة المحجوزة `WHERE` في استعلامات SQL؟",
+      "options": [
+        "إنشاء جدول جديد في قاعدة البيانات",
+        "تحديد اسم قاعدة البيانات",
+        "تحديد شرط لتصفية وعرض صفوف معينة بدلاً من عرض الجدول كله",
+        "إعطاء كلمة مرور للمستخدم"
+      ],
+      "correctIndex": 2,
+      "explanation": "نستخدم `WHERE` لتحديد الشرط بحيث تُعرض الصفوف المطابقة لمعايير معينة فقط بدلاً من عرض جميع صفوف الجدول (شريحة 8)."
+    },
+    {
+      "id": "q-05",
+      "question": "أي استعلام يعرض أسماء المنتجات التي تصنيفها (`category_id`) لا يساوي 1؟",
+      "options": [
+        "SELECT product_name, category_id FROM products WHERE category_id == 1;",
+        "SELECT product_name, category_id FROM products WHERE category_id <> 1;",
+        "SELECT product_name, category_id FROM products WHERE category_id NOT 1;",
+        "SELECT product_name, category_id FROM products WHERE category_id = 0;"
+      ],
+      "correctIndex": 1,
+      "explanation": "معامل «لا يساوي» المستخدم في SQL بالسكشن هو `<>`، فنكتب `WHERE category_id <> 1;` (شريحة 8)."
+    },
+    {
+      "id": "q-06",
+      "question": "في الاستعلام `SELECT * FROM customers WHERE country = 'USA' OR country = 'UK';`، لن يظهر أي عميل إلا إذا كان مقيماً في USA و UK معاً في نفس الوقت.",
+      "options": [
+        "صحيح",
+        "خطأ"
+      ],
+      "correctIndex": 1,
+      "explanation": "خطأ! المعامل `OR` يعني «أو» ويكفي تحقق أحد الشرطين؛ فيعرض الاستعلام العملاء الموجودين في `USA` والعملاء الموجودين في `UK` (أما `AND` فهي التي تشترط تحقق الشرطين معاً)."
+    },
+    {
+      "id": "q-07",
+      "question": "أي استعلام يكافئ `WHERE unit_price >= 10 AND unit_price <= 40`؟",
+      "options": [
+        "WHERE unit_price IN (10, 40);",
+        "WHERE unit_price LIKE '10-40';",
+        "WHERE unit_price BETWEEN 10 AND 40;",
+        "WHERE unit_price <> 10 OR 40;"
+      ],
+      "correctIndex": 2,
+      "explanation": "المعامل `BETWEEN 10 AND 40` يُستخدم لعرض الأسعار الواقعة بين 10 و 40 شاملاً الحدين (شريحة 10)."
+    },
+    {
+      "id": "q-08",
+      "question": "ما النتيجة المتوقعة للاستعلام `SELECT company_name FROM customers WHERE company_name LIKE 'A%';`؟",
+      "options": [
+        "الشركات التي ينتهي اسمها بحرف A",
+        "الشركات التي اسمها حرف A فقط",
+        "الشركات التي يبدأ اسمها بحرف A",
+        "الشركات التي لا تحتوي على حرف A"
+      ],
+      "correctIndex": 2,
+      "explanation": "في شريحة 10: `LIKE 'A%'` تعني أن النص يبدأ بحرف `A` متبوعاً بأي عدد من الأحرف (الرمز `%`)."
+    },
+    {
+      "id": "q-09",
+      "question": "أي جملة `WHERE` تُستخدم بشكل صحيح لعرض الشركات الموجودة في ألمانيا أو فرنسا أو بريطانيا؟",
+      "options": [
+        "WHERE country BETWEEN ('Germany', 'France', 'UK')",
+        "WHERE country IN ('Germany', 'France', 'UK')",
+        "WHERE country LIKE ('Germany', 'France', 'UK')",
+        "WHERE country AND ('Germany', 'France', 'UK')"
+      ],
+      "correctIndex": 1,
+      "explanation": "المعامل `IN ('Germany', 'France', 'UK')` يُستخدم لفحص انتماء قيمة العمود لأي عنصر داخل القائمة (شريحة 10)."
+    },
+    {
+      "id": "q-10",
+      "question": "كيف نكتب شرط عرض الموظفين الذين تم تعيينهم قبل تاريخ 1993-01-01 في PostgreSQL؟",
+      "options": [
+        "WHERE hire_date < DATE '1993-01-01'",
+        "WHERE hire_date > 1993",
+        "WHERE hire_date LIKE 1993",
+        "WHERE hire_date BETWEEN 1993"
+      ],
+      "correctIndex": 0,
+      "explanation": "في شريحة 9: `SELECT employee_id, first_name FROM employees WHERE hire_date < DATE '1993-01-01';`."
+    },
+    {
+      "id": "q-11",
+      "question": "عند مقارنة قيمة نصية مثل `'ALFKI'` أو `'Owner'` في جملة `WHERE`، يجب وضعها داخل علامتي تنصيص مفردتين `'...'`.",
+      "options": [
+        "صحيح",
+        "خطأ"
+      ],
+      "correctIndex": 0,
+      "explanation": "صحيح! القيم النصية في SQL تُحاط بعلامتي تنصيص مفردتين مثل `WHERE customer_id = 'ALFKI'` و `WHERE contact_title = 'Owner'`، بينما الأرقام تُكتب مباشرة بدون علامات تنصيص."
+    }
+  ],
+  "checklist": [
+    {
+      "id": "chk-01",
+      "section": "أساسيات SQL",
+      "label": "أفرّق بين أوامر SQL الأربعة الأساسية: SELECT و INSERT و UPDATE و DELETE"
+    },
+    {
+      "id": "chk-02",
+      "section": "أمر SELECT",
+      "label": "أكتب استعلام `SELECT *` لعرض الجدول كامل واستعلام `SELECT col1, col2` لعرض أعمدة محددة"
+    },
+    {
+      "id": "chk-03",
+      "section": "جملة WHERE",
+      "label": "أستخدم معاملات المقارنة (`=`, `<>`, `>`, `<=`) ومقارنة التواريخ (`DATE '1993-01-01'`) داخل WHERE"
+    },
+    {
+      "id": "chk-04",
+      "section": "الشروط المتقدمة",
+      "label": "أطبّق `AND` و `OR` و `IN` و `BETWEEN` و `LIKE 'A%'` في استعلامات قاعدة بيانات Northwind"
+    }
+  ]
+}

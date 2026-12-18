@@ -1,0 +1,388 @@
+{
+  "id": "eis-s03",
+  "courseId": "eis",
+  "order": 13,
+  "title": "سكشن 3: إنشاء الجداول وأنواع البيانات والقيود",
+  "subtitle": "مكونات الجدول، أمر CREATE TABLE، أنواع البيانات في PostgreSQL، القيود (Constraints)، والمقارنة بين SERIAL و IDENTITY",
+  "sourceRef": "سكشن 3 أنشاء الجداول في قواعد البيانات.pdf (الشرائح 1–9)",
+  "estimatedMinutes": 30,
+  "overview": {
+    "summary": "السكشن الثالث بيعلمك إزاي تبني الجدول نفسه من الصفر في قواعد بيانات PostgreSQL باستخدام أمر `CREATE TABLE`. بنبدأ بمكونات أي جدول: اسم الجدول (`Table Name`)، الأعمدة/الحقول (`Columns / Fields`)، السجلات/الصفوف (`Records / Rows`)، والقيود (`Constraints`).\n\nبعد كده بتدرس بالتفصيل أنواع البيانات في PostgreSQL: الأنواع الرقمية (`SMALLINT`, `INTEGER/INT`, `BIGINT`, `NUMERIC(p, s)`, `REAL/DOUBLE`)، الأنواع النصية (`VARCHAR(n)`, `CHAR(n)`, `TEXT`)، وأنواع التواريخ والحالات المتقدمة (`DATE`, `TIMESTAMP`, `Boolean`, `JSONB`, `UUID`). وفي قلب السكشن بنشرح أهمية القيود لضمان سلامة البيانات وتفردها وحماية العلاقات، مع الفرق بين `SERIAL` التقليدية و `GENERATED ALWAYS AS IDENTITY` المعتمدة من PostgreSQL 10، ثم نطبق عملياً بإنشاء جدولي `students` و `employees`.",
+    "takeaways": [
+      "مكونات الجدول الأربعة: اسم الجدول (`Table Name`)، الأعمدة (`Columns / Fields`) ولكل عمود اسم ونوع بيانات، السجلات (`Records / Rows`)، والقيود (`Constraints`).",
+      "للأعداد الصحيحة: `SMALLINT` (2 Bytes)، `INTEGER / INT` (4 Bytes)، `BIGINT` (8 Bytes)؛ وللأعداد العشرية المالية الدقيقة نستخدم `NUMERIC(p, s)` وليس `REAL / DOUBLE`.",
+      "للنصوص: `VARCHAR(n)` متغير الطول بحد أقصى `n` (الأفضل عاماً)، `CHAR(n)` ثابت الطول يملأ الفراغات بالمسافات، و `TEXT` غير محدود الطول.",
+      "أهم القيود الستة: `NOT NULL` (يمنع الفراغ)، `UNIQUE` (يمنع التكرار)، `DEFAULT` (قيمة تلقائية)، `CHECK` (يفحص شرطاً منطقياً)، `PRIMARY KEY` (يجمع `NOT NULL` + `UNIQUE`)، و `FOREIGN KEY` (يربط جدولاً بآخر).",
+      "`SERIAL` تستخدم تسلسلاً منفصلاً (`Sequence`) خفياً في الخلفية، بينما `INT GENERATED ALWAYS AS IDENTITY` هي الطريقة الأحدث والأكثر أماناً وتوافقاً بدءاً من PostgreSQL 10."
+    ]
+  },
+  "concepts": [
+    {
+      "id": "eis-s03-c1",
+      "title": "مكونات الجدول وهيكل أمر CREATE TABLE (شرائح 3–4)",
+      "tag": "إنشاء الجداول",
+      "explanation": "يتكون جدول قاعدة البيانات العلائقية (مثل جدول `Student`) من 4 مكونات رئيسية:\n1) اسم الجدول (`Table Name`): معرّف فريد يصف الكيان الممثل داخل قاعدة البيانات (مثل `Student` أو `students`).\n2) الأعمدة / الحقول (`Columns / Fields`): تمثل خصائص الكيان (`student_id`, `name`, `department`, `gpa`, `phone`)، ولكل عمود اسم ونوع بيانات محدد.\n3) سجل البيانات (`Record / Row`): يمثل صف البيانات حالة واحدة كاملة من البيانات المدخلة طبقاً لخصائص الأعمدة المعرفة.\n4) القيود (`Constraints`): قواعد لضبط القيم المسموح بإدخالها وضمان السلامة.\n\n• الهيكل البنائي لأمر `CREATE TABLE`:\n```sql\nCREATE TABLE table_name (\n  column1_name DATA_TYPE CONSTRAINT,\n  column2_name DATA_TYPE CONSTRAINT,\n  column3_name DATA_TYPE\n);\n```\n- `CREATE TABLE`: الأمر الأساسي لإعلام النظام بإنشاء جدول جديد.\n- `table_name`: اسم الجدول أو الكيان.\n- `column_name`: اسم العمود أو الخاصية.\n- `DATA_TYPE`: تحديد طبيعة وحجم البيانات المخزنة في العمود.\n- `CONSTRAINT`: شروط اختيارية لضبط صحة وسلوك البيانات.",
+      "analogy": "أمر `CREATE TABLE` عامل زي تصميم استمارة موظف قبل ما تطبعها: بتكتب اسم الاستمارة (`table_name`)، وتحدد خاناتها (`column_name`)، وتحدد كل خانة بتستقبل أرقام ولا كلام ولا تاريخ (`DATA_TYPE`)، وتحط قواعد الملء الإجباري أو الشروط (`CONSTRAINT`).",
+      "keywords": [
+        {
+          "term": "CREATE TABLE",
+          "definition": "أمر DDL الأساسي لإعلام PostgreSQL بإنشاء جدول جديد وتحديد أعمدته وأنواعها وقيودها."
+        },
+        {
+          "term": "DATA_TYPE",
+          "definition": "يحدد طبيعة وحجم البيانات المسموح بتخزينها داخل العمود."
+        },
+        {
+          "term": "CONSTRAINT",
+          "definition": "شروط لضبط صحة وسلوك البيانات المدخلة في العمود أو الجدول."
+        }
+      ]
+    },
+    {
+      "id": "eis-s03-c2",
+      "title": "أنواع البيانات في PostgreSQL: الرقمية والنصية والزمنية (شريحة 5)",
+      "tag": "أنواع البيانات",
+      "explanation": "ينقسم اختيار نوع البيانات (`Data Type`) في PostgreSQL إلى 3 مجموعات رئيسية:\n\n1) الأنواع الرقمية (`Numeric Types`):\n- `SMALLINT`: أعداد صحيحة صغيرة (`2 Bytes`).\n- `INTEGER` / `INT`: أعداد صحيحة قياسية (`4 Bytes`).\n- `BIGINT`: أعداد صحيحة كبيرة جداً (`8 Bytes`).\n- `NUMERIC(p, s)`: أعداد عشرية دقيقة جداً (`p` لإجمالي الخانات، و `s` لخانات الكسر) — مثالية للمرتبات والأسعار والمعدل التراكمي مثل `NUMERIC(3,2)`.\n- `REAL` / `DOUBLE`: أعداد ذات فاصلة عائمة (**غير دقيقة مالياً**).\n\n2) الأنواع النصية (`Character Types`):\n- `VARCHAR(n)`: نص متغير الطول بحد أقصى `n` (الأفضل للاستخدام العام مثل الأسماء والإيميل).\n- `CHAR(n)`: نص ثابت الطول (يملأ الفراغات تلقائياً بالمسافات).\n- `TEXT`: نص غير محدود الطول (ممتاز للمقالات والشروح والوصف).\n\n3) التواريخ والحالات والأنواع المتقدمة:\n- `DATE`: لتخزين التاريخ فقط (`YYYY-MM-DD`).\n- `TIMESTAMP`: للتاريخ والوقت معاً.\n- `Boolean`: يخزن القيمة المنطقية (`TRUE` / `FALSE` أو `NULL`).\n- `JSONB`: لتخزين بيانات شبه مهيكلة.\n- `UUID`: لمعرفات فريدة عالمياً.",
+      "analogy": "لو بتخزن مرتب موظف أو رصيد بنكي، اوعى تستخدم `REAL` أو `DOUBLE` لأن الفاصلة العائمة بتعمل تقريب؛ استخدم `NUMERIC(p, s)` عشان القرش ما يضيعش! ولو بتخزن اسم طالب استخدم `VARCHAR(50)` لأنه بيحجز على قد الاسم الحقيقي فقط، عكس `CHAR(50)` اللي بيكمّل الباقي مسافات فاضية.",
+      "keywords": [
+        {
+          "term": "NUMERIC(p, s)",
+          "definition": "أعداد عشرية دقيقة جداً؛ p عدد الخانات الإجمالي و s عدد خانات الكسر (تُستخدم للبيانات المالية و GPA)."
+        },
+        {
+          "term": "VARCHAR(n) vs CHAR(n)",
+          "definition": "VARCHAR نص متغير الطول بحد أقصى n، بينما CHAR ثابت الطول يملأ الباقي بمسافات."
+        },
+        {
+          "term": "TEXT",
+          "definition": "نص غير محدود الطول مناسب للمقالات والشروح والوصف."
+        },
+        {
+          "term": "JSONB & UUID",
+          "definition": "JSONB لتخزين البيانات شبه المهيكلة، و UUID لتخزين المعرفات الفريدة عالمياً."
+        }
+      ]
+    },
+    {
+      "id": "eis-s03-c3",
+      "title": "قيود البيانات (Constraints): الأهداف والقيود الستة التفصيلية (شريحة 6)",
+      "tag": "القيود Constraints",
+      "explanation": "• لماذا نستخدم القيود (`Constraints`) في قواعد البيانات؟\n1) سلامة البيانات (`Data Integrity`): منع إدخال قيم غير منطقية (مثل عمر بالسالب).\n2) ضمان التفرد ومنع التكرار (`Uniqueness`): حماية البيانات الحساسة من التكرار (مثل الرقم القومي).\n3) حماية العلاقات (`Referential Integrity`): ربط الجداول ببعضها بدقة ومنع وجود بيانات غير مرتبطة.\n\n• القيود الأساسية الستة:\n1) `NOT NULL`: يمنع إدخال قيمة خالية (`NULL`) في هذا العمود كشرط إجباري.\n2) `UNIQUE`: يضمن عدم تكرار القيمة في العمود (مثل الرقم القومي أو البريد الإلكتروني).\n3) `DEFAULT`: يحدد قيمة تلقائية في حال لم يقم المستخدم بإدخال قيمة (مثل `DEFAULT 0.00`).\n4) `CHECK`: يفحص شرطاً منطقياً قبل الإدخال (مثال: `age >= 18` أو `age >= 17`).\n5) `PRIMARY KEY`: يحدد معرّفاً فريداً ومميزاً لكل سجل في الجدول، ويجمع بين قيدي `NOT NULL` و `UNIQUE` معاً (مثل رقم الطالب أو الرقم القومي).\n6) `FOREIGN KEY`: يربط الجدول بجدول آخر ويضمن سلامة العلاقات (مثل ربط الطالب بكود القسم الخاص به الموجود في جدول الأقسام).",
+      "analogy": "`PRIMARY KEY` عامل زي الرقم القومي في البطاقة الشخصية: ما ينفعش يكون فاضي (`NOT NULL`) وما ينفعش يتكرر بين شخصين (`UNIQUE`). أما `CHECK` فهو بوابة التفتيش اللي بتمنع أي قيمة مش منطقية (زي راتب أقل من الحد الأدنى أو عمر بالسالب) قبل ما تدخل الجدول أصلاً.",
+      "keywords": [
+        {
+          "term": "PRIMARY KEY",
+          "definition": "معرّف فريد لكل سجل في الجدول يجمع بين قيدي NOT NULL و UNIQUE معاً."
+        },
+        {
+          "term": "FOREIGN KEY",
+          "definition": "قيد يربط الجدول بجدول آخر لضمان السلامة المرجعية (Referential Integrity)."
+        },
+        {
+          "term": "CHECK",
+          "definition": "قيد يفحص شرطاً منطقياً على القيمة قبل السماح بإدخالها مثل CHECK (age >= 17)."
+        },
+        {
+          "term": "NOT NULL / UNIQUE / DEFAULT",
+          "definition": "NOT NULL يمنع الفراغ، UNIQUE يمنع التكرار، DEFAULT يضع قيمة افتراضية عند عدم الإدخال."
+        }
+      ]
+    },
+    {
+      "id": "eis-s03-c4",
+      "title": "الترقيم التلقائي: مقارنة SERIAL و GENERATED AS IDENTITY (شريحة 7)",
+      "tag": "الترقيم التلقائي",
+      "explanation": "لإنشاء عمود يزيد رقمه تلقائياً عند إضافة كل صف جديد في PostgreSQL، لدينا طريقتان:\n\n1) طريقة `SERIAL` (التقليدية):\n```sql\nid SERIAL PRIMARY KEY\n```\nتستخدم تسلسلاً منفصلاً (`Sequence`) خفياً في الخلفية لزيادة الرقم تلقائياً.\n\n2) طريقة `IDENTITY` (الحديثة):\n```sql\nid INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY\n```\nهي الطريقة المعتمدة بدءاً من `PostgreSQL 10`، وتُعد أكثر أماناً وتوافقاً مع معايير SQL القياسية.",
+      "analogy": "الطريقتين بيطلعوا لك تذاكر مرقمة 1، 2، 3 تلقائياً؛ لكن `SERIAL` هي الطريقة القديمة اللي بتعمل مكنة أرقام (`Sequence`) مستخبية في الخلفية، أما `GENERATED ALWAYS AS IDENTITY` فهي الطريقة القياسية الأحدث والأكثر أماناً من PostgreSQL 10.",
+      "keywords": [
+        {
+          "term": "SERIAL",
+          "definition": "الطريقة التقليدية للترقيم التلقائي في PostgreSQL وتنشئ Sequence منفصلاً خفياً في الخلفية."
+        },
+        {
+          "term": "GENERATED ALWAYS AS IDENTITY",
+          "definition": "طريقة الترقيم التلقائي القياسية المعتمدة بدءاً من PostgreSQL 10 والأكثر أماناً وتوافقاً."
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "eis-s03-t1",
+      "title": "أنواع البيانات في PostgreSQL (شريحة 5)",
+      "caption": "تصنيف الأنواع الرقمية والنصية والتواريخ والأنواع المتقدمة.",
+      "headers": ["الفئة", "نوع البيانات", "الوصف والاستخدام"],
+      "rows": [
+        ["رقمية", "SMALLINT", "أعداد صحيحة صغيرة (2 Bytes)"],
+        ["رقمية", "INTEGER / INT", "أعداد صحيحة قياسية (4 Bytes)"],
+        ["رقمية", "BIGINT", "أعداد صحيحة كبيرة جداً (8 Bytes)"],
+        ["رقمية", "NUMERIC(p, s)", "أعداد عشرية دقيقة جداً (p للإجمالي، s للكسر)"],
+        ["رقمية", "REAL / DOUBLE", "أعداد ذات فاصلة عائمة (غير دقيقة مالياً)"],
+        ["نصية", "VARCHAR(n)", "نص متغير الطول بحد أقصى n (الأفضل عاماً)"],
+        ["نصية", "CHAR(n)", "نص ثابت الطول (يملأ الفراغات تلقائياً بالمسافات)"],
+        ["نصية", "TEXT", "نص غير محدود الطول (للمقالات والشروح والوصف)"],
+        ["تاريخ ومنطق", "DATE / TIMESTAMP", "DATE للتاريخ فقط (YYYY-MM-DD)، TIMESTAMP للتاريخ والوقت معاً"],
+        ["تاريخ ومنطق", "Boolean", "قيمة منطقية (TRUE / FALSE أو NULL)"],
+        ["متقدمة", "JSONB / UUID", "JSONB للبيانات شبه المهيكلة، UUID للمعرفات الفريدة عالمياً"]
+      ]
+    },
+    {
+      "id": "eis-s03-t2",
+      "title": "ملخص قيود البيانات الستة Constraints (شريحة 6)",
+      "caption": "تحقق السلامة (Data Integrity)، التفرد (Uniqueness)، وسلامة العلاقات (Referential Integrity).",
+      "headers": ["القيد (Constraint)", "الوظيفة", "مثال"],
+      "rows": [
+        ["NOT NULL", "يمنع إدخال قيمة خالية (NULL) كشرط إجباري", "first_name VARCHAR(50) NOT NULL"],
+        ["UNIQUE", "يضمن عدم تكرار القيمة في العمود", "email VARCHAR(100) UNIQUE NOT NULL"],
+        ["DEFAULT", "يحدد قيمة تلقائية إذا لم يُدخل المستخدم قيمة", "gpa NUMERIC(3,2) DEFAULT 0.00"],
+        ["CHECK", "يفحص شرطاً منطقياً قبل الإدخال", "age INT CHECK (age >= 17)"],
+        ["PRIMARY KEY", "معرّف فريد لكل سجل يجمع NOT NULL و UNIQUE", "student_id SERIAL PRIMARY KEY"],
+        ["FOREIGN KEY", "يربط الجدول بجدول آخر ويحمي العلاقات", "ربط الطالب بكود القسم في جدول الأقسام"]
+      ]
+    },
+    {
+      "id": "eis-s03-t3",
+      "title": "مقارنة SERIAL و GENERATED ALWAYS AS IDENTITY (شريحة 7)",
+      "caption": "طرق الترقيم التلقائي للمفاتيح الأساسية في PostgreSQL.",
+      "headers": ["الطريقة", "الصيغة", "الملاحظات"],
+      "rows": [
+        ["SERIAL (التقليدية)", "id SERIAL PRIMARY KEY", "تستخدم تسلسلاً منفصلاً (Sequence) خفياً في الخلفية"],
+        ["IDENTITY (الحديثة)", "id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY", "معتمدة بدءاً من PostgreSQL 10، أكثر أماناً وتوافقاً"]
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "id": "eis-s03-ex1",
+      "title": "التطبيق العملي: إنشاء جدول بيانات الطالب students (شريحة 8)",
+      "problem": "اكتب استعلام SQL لإنشاء جدول `students` بحيث يحتوي على: معرّف طالب يزيد تلقائياً كمفتاح أساسي، الاسم الأول والأخير (حتى 50 حرفاً، إجباري)، بريد إلكتروني إجباري غير مكرر، عمر لا يقل عن 17 سنة، ومعدل تراكمي عشري بقيمة افتراضية 0.00.",
+      "steps": [
+        "الخطوة 1: نبدأ بـ `CREATE TABLE students (` ونعرف `student_id SERIAL PRIMARY KEY` للزيادة التلقائية وعدم التكرار.",
+        "الخطوة 2: نعرف `first_name VARCHAR(50) NOT NULL` و `last_name VARCHAR(50) NOT NULL`.",
+        "الخطوة 3: نعرف `email VARCHAR(100) UNIQUE NOT NULL` لمنع تكرار الإيميل ومنع تركه فارغاً.",
+        "الخطوة 4: نضيف شرط العمر `age INT CHECK (age >= 17)` والمعدل `gpa NUMERIC(3,2) DEFAULT 0.00` (بدون فاصلة زائدة قبل إغلاق القوس في PostgreSQL)."
+      ],
+      "answer": "```sql\nCREATE TABLE students (\n  student_id SERIAL PRIMARY KEY,\n  first_name VARCHAR(50) NOT NULL,\n  last_name VARCHAR(50) NOT NULL,\n  email VARCHAR(100) UNIQUE NOT NULL,\n  age INT CHECK (age >= 17),\n  gpa NUMERIC(3,2) DEFAULT 0.00\n);\n```"
+    },
+    {
+      "id": "eis-s03-ex2",
+      "title": "حل التكليف المطلوب: إنشاء جدول الموظفين employees (شريحة 9)",
+      "problem": "اكتب أمر SQL لإنشاء جدول `employees` بالمواصفات التالية:\n- `emp_id`: مفتاح أساسي يزيد تلقائياً (`SERIAL`).\n- `first_name`, `last_name`: نصوص إجبارية لا تقبل الفراغ (`NOT NULL`).\n- `email`: نص فريد وغير مكرر وإجباري (`UNIQUE, NOT NULL`).\n- `salary`: رقم عشري `NUMERIC` على ألا يقل عن 3000 باستخدام قيد `CHECK`.",
+      "steps": [
+        "الخطوة 1: نحدد المفتاح الأساسي التلقائي `emp_id SERIAL PRIMARY KEY`.",
+        "الخطوة 2: نحدد حقلي الاسم `first_name VARCHAR(50) NOT NULL` و `last_name VARCHAR(50) NOT NULL`.",
+        "الخطوة 3: نحدد البريد الإلكتروني `email VARCHAR(100) UNIQUE NOT NULL`.",
+        "الخطوة 4: نحدد الراتب بعدد عشري دقيق مثل `NUMERIC(10, 2)` مع قيد الفحص `CHECK (salary >= 3000)`."
+      ],
+      "answer": "```sql\nCREATE TABLE employees (\n  emp_id SERIAL PRIMARY KEY,\n  first_name VARCHAR(50) NOT NULL,\n  last_name VARCHAR(50) NOT NULL,\n  email VARCHAR(100) UNIQUE NOT NULL,\n  salary NUMERIC(10, 2) CHECK (salary >= 3000)\n);\n```"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "fc-01",
+      "front": "ما هي المكونات الأربعة الأساسية لأي جدول في قواعد البيانات؟",
+      "back": "اسم الجدول (Table Name)، الأعمدة/الحقول (Columns / Fields)، السجلات/الصفوف (Records / Rows)، والقيود (Constraints).",
+      "hint": "اسم + أعمدة + صفوف + قيود"
+    },
+    {
+      "id": "fc-02",
+      "front": "ما الفرق بين `INTEGER` و `NUMERIC(p, s)` و `REAL / DOUBLE`؟",
+      "back": "INTEGER أعداد صحيحة (4 Bytes)، NUMERIC(p, s) أعداد عشرية دقيقة جداً (p للإجمالي، s للكسر)، أما REAL/DOUBLE فهي فاصلة عائمة غير دقيقة مالياً.",
+      "hint": "صحيح vs عشري دقيق vs غير دقيق مالياً"
+    },
+    {
+      "id": "fc-03",
+      "front": "ما الفرق بين `VARCHAR(n)` و `CHAR(n)` و `TEXT`؟",
+      "back": "VARCHAR(n) نص متغير الطول بحد أقصى n، CHAR(n) نص ثابت الطول يملأ الفراغات بمسافات تلقائياً، و TEXT نص غير محدود الطول.",
+      "hint": "متغير الطول vs ثابت الطول vs غير محدود"
+    },
+    {
+      "id": "fc-04",
+      "front": "ما الفرق بين `DATE` و `TIMESTAMP` في PostgreSQL؟",
+      "back": "DATE يخزن التاريخ فقط بصيغة YYYY-MM-DD، بينما TIMESTAMP يخزن التاريخ والوقت معاً.",
+      "hint": "تاريخ فقط vs تاريخ + وقت"
+    },
+    {
+      "id": "fc-05",
+      "front": "ما الأهداف الثلاثة لاستخدام القيود (Constraints) في قواعد البيانات؟",
+      "back": "1) سلامة البيانات (Data Integrity) مثل منع عمر بالسالب، 2) ضمان التفرد ومنع التكرار (Uniqueness)، 3) حماية العلاقات (Referential Integrity).",
+      "hint": "سلامة - تفرد - علاقات"
+    },
+    {
+      "id": "fc-06",
+      "front": "ما القيدان اللذان يجمعهما `PRIMARY KEY` معاً؟",
+      "back": "يجمع قيد `PRIMARY KEY` بين قيدي `NOT NULL` (لا يقبل الفراغ) و `UNIQUE` (لا يقبل التكرار).",
+      "hint": "إجباري + فريد"
+    },
+    {
+      "id": "fc-07",
+      "front": "ما الفرق بين `PRIMARY KEY` و `FOREIGN KEY`؟",
+      "back": "PRIMARY KEY معرّف فريد لكل سجل داخل الجدول نفسه، بينما FOREIGN KEY يربط الجدول بجدول آخر لضمان سلامة العلاقات (Referential Integrity).",
+      "hint": "معرف السجل vs ربط الجداول"
+    },
+    {
+      "id": "fc-08",
+      "front": "ما وظيفة قيد `CHECK` وقيد `DEFAULT`؟",
+      "back": "`CHECK` يفحص شرطاً منطقياً قبل الإدخال (مثل `age >= 17`)، بينما `DEFAULT` يحدد قيمة تلقائية إذا لم يدخل المستخدم قيمة (مثل `DEFAULT 0.00`).",
+      "hint": "فحص شرط vs قيمة افتراضية"
+    },
+    {
+      "id": "fc-09",
+      "front": "ما الفرق بين `SERIAL` و `GENERATED ALWAYS AS IDENTITY`؟",
+      "back": "SERIAL طريقة تقليدية تستخدم تسلسلاً منفصلاً (Sequence) خفياً، بينما GENERATED ALWAYS AS IDENTITY معتمدة بدءاً من PostgreSQL 10 وأكثر أماناً وتوافقاً.",
+      "hint": "PostgreSQL 10"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-01",
+      "question": "أي نوع بيانات رقمي في PostgreSQL يُوصف بأنه «غير دقيق مالياً» (أعداد ذات فاصلة عائمة)؟",
+      "options": [
+        "NUMERIC(p, s)",
+        "BIGINT",
+        "REAL / DOUBLE",
+        "SMALLINT"
+      ],
+      "correctIndex": 2,
+      "explanation": "في شريحة 5: `REAL / DOUBLE` هي أعداد ذات فاصلة عائمة (غير دقيقة مالياً)، بينما `NUMERIC(p, s)` هي أعداد عشرية دقيقة جداً."
+    },
+    {
+      "id": "q-02",
+      "question": "ماذا يعني الحرفان `p` و `s` في نوع البيانات `NUMERIC(p, s)` مثل `NUMERIC(3, 2)`؟",
+      "options": [
+        "p للحد الأدنى و s للحد الأقصى",
+        "p لإجمالي عدد الخانات و s لعدد خانات الكسر",
+        "p لعدد الحروف و s للمسافات",
+        "p للبايتات و s للثواني"
+      ],
+      "correctIndex": 1,
+      "explanation": "`NUMERIC(p, s)` يحدد `p` لإجمالي عدد الخانات الرقمية و `s` لعدد الخانات بعد العلامة العشرية (للكسر) (شريحة 5)."
+    },
+    {
+      "id": "q-03",
+      "question": "أي نوع نصي يملأ الفراغات تلقائياً بالمسافات إذا كان النص المدخل أقصر من `n`؟",
+      "options": [
+        "VARCHAR(n)",
+        "TEXT",
+        "CHAR(n)",
+        "UUID"
+      ],
+      "correctIndex": 2,
+      "explanation": "`CHAR(n)` هو نص ثابت الطول يملأ الفراغات تلقائياً بالمسافات، بينما `VARCHAR(n)` متغير الطول بحد أقصى `n`، و `TEXT` غير محدود الطول (شريحة 5)."
+    },
+    {
+      "id": "q-04",
+      "question": "أي نوع بيانات في PostgreSQL يُستخدم لتخزين بيانات شبه مهيكلة، وأي نوع لمعرفات فريدة عالمياً؟",
+      "options": [
+        "Boolean / DATE",
+        "JSONB / UUID",
+        "TIMESTAMP / SMALLINT",
+        "TEXT / CHAR"
+      ],
+      "correctIndex": 1,
+      "explanation": "وفق شريحة 5: `JSONB` لتخزين بيانات شبه مهيكلة، و `UUID` لمعرفات فريدة عالمياً."
+    },
+    {
+      "id": "q-05",
+      "question": "يسمح قيد `PRIMARY KEY` بوجود قيمة خالية (`NULL`) بشرط ألا تتكرر القيمة في الجدول.",
+      "options": [
+        "صحيح",
+        "خطأ"
+      ],
+      "correctIndex": 1,
+      "explanation": "خطأ! قيد `PRIMARY KEY` يجمع بين قيدي `NOT NULL` و `UNIQUE` معاً، لذا لا يقبل القيم الخالية ولا التكرار (شريحة 6)."
+    },
+    {
+      "id": "q-06",
+      "question": "أي قيد يمنع إدخال قيم غير منطقية مثل `age = -5` أو `salary = 1000` (عندما يكون الحد الأدنى 3000)؟",
+      "options": [
+        "UNIQUE",
+        "DEFAULT",
+        "CHECK",
+        "FOREIGN KEY"
+      ],
+      "correctIndex": 2,
+      "explanation": "قيد `CHECK` يفحص شرطاً منطقياً قبل الإدخال (مثل `CHECK (age >= 17)` أو `CHECK (salary >= 3000)`) لحماية سلامة البيانات (Data Integrity)."
+    },
+    {
+      "id": "q-07",
+      "question": "ما القيد المسؤول عن ربط جدول الطالب بجدول الأقسام وضمان السلامة المرجعية (Referential Integrity)؟",
+      "options": [
+        "PRIMARY KEY",
+        "FOREIGN KEY",
+        "NOT NULL",
+        "DEFAULT"
+      ],
+      "correctIndex": 1,
+      "explanation": "قيد `FOREIGN KEY` يربط الجدول بجدول آخر ويضمن سلامة العلاقات ومنع وجود بيانات غير مرتبطة (شريحة 6)."
+    },
+    {
+      "id": "q-08",
+      "question": "ما دور القيد `DEFAULT 0.00` في تعريف عمود `gpa NUMERIC(3,2) DEFAULT 0.00`؟",
+      "options": [
+        "يمنع إدخال أي معدل أكبر من 0.00",
+        "يضع القيمة 0.00 تلقائياً إذا لم يقم المستخدم بإدخال قيمة عند الإضافة",
+        "يجعل عمود gpa مفتاحاً أساسياً",
+        "يمنع تكرار قيمة المعدل بين الطلاب"
+      ],
+      "correctIndex": 1,
+      "explanation": "قيد `DEFAULT` يحدد قيمة تلقائية للعمود في حال لم يقم المستخدم بإدخال قيمة له أثناء إضافة السجل (شريحة 6)."
+    },
+    {
+      "id": "q-09",
+      "question": "تُعد طريقة `GENERATED ALWAYS AS IDENTITY` أكثر أماناً وتوافقاً من `SERIAL` وقد اعتُمدت بدءاً من PostgreSQL 10.",
+      "options": [
+        "صحيح",
+        "خطأ"
+      ],
+      "correctIndex": 0,
+      "explanation": "صحيح! وفق شريحة 7، طريقة `IDENTITY` (`id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY`) معتمدة بدءاً من PostgreSQL 10 وأكثر أماناً وتوافقاً، بينما `SERIAL` طريقة تقليدية تستخدم Sequence خفياً."
+    },
+    {
+      "id": "q-10",
+      "question": "كم عدد البايتات التي يشغلها كل من `SMALLINT` و `INTEGER` و `BIGINT` على الترتيب؟",
+      "options": [
+        "1، 2، 4 Bytes",
+        "2، 4، 8 Bytes",
+        "4، 8، 16 Bytes",
+        "2، 8، 16 Bytes"
+      ],
+      "correctIndex": 1,
+      "explanation": "في شريحة 5: `SMALLINT` يشغل 2 Bytes، `INTEGER / INT` يشغل 4 Bytes، و `BIGINT` يشغل 8 Bytes."
+    },
+    {
+      "id": "q-11",
+      "question": "في تعريف `email VARCHAR(100) UNIQUE NOT NULL`، ما الذي يضمنه هذا العمود؟",
+      "options": [
+        "أن البريد يمكن تركه فارغاً ولكنه غير مكرر",
+        "أن البريد إجباري ولا يمكن تكراره بين صفين",
+        "أن البريد عبارة عن رقم عشري",
+        "أن البريد يملأ الفراغات تلقائياً حتى 100 مسافة"
+      ],
+      "correctIndex": 1,
+      "explanation": "`NOT NULL` تجعل إدخال البريد إجبارياً (لا يقبل NULL)، و `UNIQUE` تضمن عدم تكرار نفس البريد الإلكتروني في الجدول (شرائح 6 و 8)."
+    }
+  ],
+  "checklist": [
+    {
+      "id": "chk-01",
+      "section": "بناء الجدول",
+      "label": "أعدّد مكونات الجدول الأربعة وأكتب الهيكل البنائي العام لأمر `CREATE TABLE`"
+    },
+    {
+      "id": "chk-02",
+      "section": "أنواع البيانات",
+      "label": "أختار النوع المناسب لكل عمود: رقمي (`INT`, `NUMERIC(p,s)`)، نصي (`VARCHAR`, `CHAR`, `TEXT`)، وزمني/متقدم (`DATE`, `TIMESTAMP`, `Boolean`, `JSONB`, `UUID`)"
+    },
+    {
+      "id": "chk-03",
+      "section": "القيود Constraints",
+      "label": "أفهم وأطبّق القيود الستة (`NOT NULL`, `UNIQUE`, `DEFAULT`, `CHECK`, `PRIMARY KEY`, `FOREIGN KEY`)"
+    },
+    {
+      "id": "chk-04",
+      "section": "الترقيم والتطبيق",
+      "label": "أفرّق بين `SERIAL` و `GENERATED ALWAYS AS IDENTITY` وأنشئ جدولي `students` و `employees` كاملين"
+    }
+  ]
+}

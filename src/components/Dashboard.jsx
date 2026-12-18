@@ -188,10 +188,7 @@ export default function Dashboard({
           <div>
             <h2 className="text-base font-semibold tracking-tight text-zinc-100">Courses</h2>
             <p className="text-xs text-zinc-500">
-              Select a course to study chapters, or drop new JSON files into{' '}
-              <code className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-zinc-300">
-                src/data/chapters/
-              </code>
+              Select a course to study chapters
             </p>
           </div>
           <span className="font-mono text-xs text-zinc-500">{filteredCourses.length} courses</span>

@@ -4,6 +4,43 @@ SprintDeck automatically discovers and loads every `.json` file placed inside `s
 
 Adding a new chapter file with a valid `courseId` automatically registers it under that course in the sidebar and dashboard — no edits to `courses.json` are required. If a course's `chapters` array in `src/data/courses.json` lists chapter IDs, those IDs are ordered first, followed by any newly discovered chapters sorted by `order` (ascending) and then `id`.
 
+### Optional Course `chapterNotes` (`src/data/courses.json`)
+A course entry in `src/data/courses.json` may include an optional `chapterNotes` array to display subtle muted sidebar notes (for example, explaining skipped lecture numbers on the university platform):
+
+```json
+"chapterNotes": [
+  {
+    "beforeChapterId": "eis-l07-p1",
+    "text": "ملاحظة: المحاضرة 6 غير مرفوعة على المنصة — الترقيم مطابق للمنصة."
+  }
+]
+```
+- `text` (`string`, required): Short muted note rendered with `dir="auto"`.
+- `beforeChapterId` (`string`, optional): Chapter ID before which the note is inserted in the sidebar; if omitted or if that chapter is not present yet, the note renders at the end of the course's sidebar list.
+
+### Optional Embedded PDF Items (`src/data/courses.json`)
+For visual or diagram-heavy lectures that should be viewed directly as a PDF instead of converted JSON study tabs, you can add an inline PDF object inside a course's `chapters` array in `src/data/courses.json` (in the exact position where it should appear in the sidebar):
+
+```json
+"chapters": [
+  "eis-l01",
+  {
+    "id": "eis-l02-pdf",
+    "type": "pdf",
+    "title": "Lecture 2 — Architecture Diagrams",
+    "subtitle": "Visual slides (PDF)",
+    "sourceRef": "Lecture 2 PDF",
+    "estimatedMinutes": 20,
+    "pdfUrl": "pdfs/eis/lecture-02.pdf"
+  }
+]
+```
+- `id` (`string`, required): Globally unique item ID (used for completion tracking and optional `chapterNotes[].beforeChapterId`).
+- `type` (`"pdf"`, optional if `pdfUrl` is set): Marks the item to render the embedded PDF viewer instead of the 4 JSON study tabs.
+- `title` (`string`, required): Primary title shown in the sidebar, header, and search.
+- `pdfUrl` (`string`, required): Path relative to `public/` (e.g. `"pdfs/eis/lecture-02.pdf"` or `"/pdfs/eis/lecture-02.pdf"`, placed on disk at `public/pdfs/eis/lecture-02.pdf`), automatically resolved against Vite's configured `base` (`/sprint-deck/`).
+- `subtitle`, `sourceRef`, `estimatedMinutes`: Optional metadata matching standard chapter headers.
+
 ---
 
 ## Top-Level Fields

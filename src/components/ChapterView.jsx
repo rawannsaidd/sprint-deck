@@ -11,7 +11,8 @@ import {
   HelpCircle,
   Layers,
 } from 'lucide-react';
-import { coursesById } from '../data/loadData';
+import { coursesById, isPdfChapter } from '../data/loadData';
+import PdfViewer from './PdfViewer';
 import NotesTab from './tabs/NotesTab';
 import FlashcardsTab from './tabs/FlashcardsTab';
 import QuizTab from './tabs/QuizTab';
@@ -41,6 +42,7 @@ export default function ChapterView({
       ? courseChapters[currentIdx + 1]
       : null;
 
+  const isPdf = isPdfChapter(chapter);
   const flashcardsCount = (chapter.flashcards || []).length;
   const quizCount = (chapter.quiz || []).length;
   const checklistItems = chapter.checklist || [];
@@ -152,60 +154,65 @@ export default function ChapterView({
           )}
         </div>
 
-        {/* 4-Tab Bar */}
-        <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/[0.08] bg-[#111319] p-1.5">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onChangeTab(tab.id)}
-                className={`flex flex-1 min-w-[100px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition ${
-                  active
-                    ? 'bg-white/[0.1] text-white shadow-sm'
-                    : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" style={active ? { color: course?.accent || '#38bdf8' } : undefined} />
-                <span>{tab.label}</span>
-                {tab.badge && (
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
-                      active ? 'bg-white/10 text-zinc-100' : 'bg-white/[0.04] text-zinc-500'
-                    }`}
-                  >
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        {!isPdf && (
+          <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/[0.08] bg-[#111319] p-1.5">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => onChangeTab(tab.id)}
+                  className={`flex flex-1 min-w-[100px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition ${
+                    active
+                      ? 'bg-white/[0.1] text-white shadow-sm'
+                      : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" style={active ? { color: course?.accent || '#38bdf8' } : undefined} />
+                  <span>{tab.label}</span>
+                  {tab.badge && (
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
+                        active ? 'bg-white/10 text-zinc-100' : 'bg-white/[0.04] text-zinc-500'
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {/* Active Tab Content */}
-      <div>
-        {activeTab === 'notes' && <NotesTab chapter={chapter} />}
-        {activeTab === 'flashcards' && <FlashcardsTab chapter={chapter} />}
-        {activeTab === 'quiz' && (
-          <QuizTab
-            chapter={chapter}
-            quizResult={quizResult}
-            onSelectAnswer={onSelectQuizAnswer}
-            onResetQuiz={onResetQuiz}
-          />
-        )}
-        {activeTab === 'checklist' && (
-          <ChecklistTab
-            chapter={chapter}
-            chapterChecklist={chapterChecklist}
-            onToggleItem={onToggleChecklistItem}
-            onSetAllItems={onSetAllChecklistItems}
-          />
-        )}
-      </div>
+      {/* Main Content: Embedded PDF Viewer or JSON Study Tabs */}
+      {isPdf ? (
+        <PdfViewer chapter={chapter} accent={course?.accent || '#38bdf8'} />
+      ) : (
+        <div>
+          {activeTab === 'notes' && <NotesTab chapter={chapter} />}
+          {activeTab === 'flashcards' && <FlashcardsTab chapter={chapter} />}
+          {activeTab === 'quiz' && (
+            <QuizTab
+              chapter={chapter}
+              quizResult={quizResult}
+              onSelectAnswer={onSelectQuizAnswer}
+              onResetQuiz={onResetQuiz}
+            />
+          )}
+          {activeTab === 'checklist' && (
+            <ChecklistTab
+              chapter={chapter}
+              chapterChecklist={chapterChecklist}
+              onToggleItem={onToggleChecklistItem}
+              onSetAllItems={onSetAllChecklistItems}
+            />
+          )}
+        </div>
+      )}
 
       {/* Chapter Sequence Navigation Footer */}
       {(prevChapter || nextChapter) && (

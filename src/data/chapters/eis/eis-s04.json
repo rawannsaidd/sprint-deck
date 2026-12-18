@@ -1,0 +1,348 @@
+{
+  "id": "eis-s04",
+  "courseId": "eis",
+  "order": 14,
+  "title": "سكشن 4: إدارة وتعديل الجداول في قاعدة البيانات (DDL)",
+  "subtitle": "الفرق بين DDL و DML، تعديل الأعمدة بـ ALTER TABLE (ADD, ALTER, RENAME, DROP)، تفريغ الصفوف بـ TRUNCATE، وحذف الجداول بـ DROP TABLE",
+  "sourceRef": "سكشن 4 أدارة و تعديل الجداول في قاعدة البيانات DDL.pdf (الشرائح 1–11)",
+  "estimatedMinutes": 25,
+  "overview": {
+    "summary": "السكشن الرابع بيركز على لغة تعريف البيانات (`DDL`) وإزاي ندير ونعدّل هياكل الجداول اللي أنشأناها قبل كده بدون ما نعيد بنائها من الأول. في البداية بنفرق بوضوح بين `DDL` (هيكل الجدول: الأعمدة والأنواع والقيود، بأوامر `CREATE, ALTER, DROP, TRUNCATE` وتأثيرها حفظ تلقائي فوري بدون تراجع) وبين `DML` (محتوى البيانات: الصفوف والسجلات، بأوامر `INSERT, UPDATE, DELETE, SELECT`).\n\nبعد كده بنطبق العمليات الأربع الأساسية لتعديل الأعمدة عبر `ALTER TABLE`: إضافة عمود (`ADD`)، تعديل نوع وسعة العمود (`ALTER COLUMN ... TYPE`)، إعادة تسمية عمود أو جدول (`RENAME COLUMN ... TO` و `RENAME TO`)، وحذف عمود (`DROP COLUMN`). وفي النهاية بنقارن بدقة بين `TRUNCATE TABLE` (تفريغ الصفوف مع بقاء الهيكل) و `DROP TABLE` (حذف الجدول وبياناته نهائياً من قاعدة البيانات) مع الصيغة الآمنة `DROP TABLE IF EXISTS`.",
+    "takeaways": [
+      "لغة DDL تختص بهيكل الجدول (الأعمدة، أنواع البيانات، القيود) عبر `CREATE, ALTER, DROP, TRUNCATE` وتُحفظ تلقائياً فوراً بدون تراجع.",
+      "لغة DML تختص بمحتوى البيانات (الصفوف والسجلات) عبر `INSERT, UPDATE, DELETE, SELECT`.",
+      "تعديل الأعمدة يتم بأمر `ALTER TABLE`: إضافة (`ADD`)، تعديل النوع (`ALTER COLUMN col TYPE ...`)، إعادة التسمية (`RENAME COLUMN old TO new`)، والحذف (`DROP COLUMN`).",
+      "عند إضافة عمود جديد (`ADD Email VARCHAR(100)`) إلى جدول يحتوي صفوفاً بالفعل، تأخذ الصفوف الموجودة قيمة `NULL` في العمود الجديد مبدئياً.",
+      "إعادة تسمية الجدول بالكامل في PostgreSQL تتم عبر `ALTER TABLE students RENAME TO Uni_Students;`.",
+      "`TRUNCATE TABLE` تفرّغ جميع الصفوف وتُبقي هيكل الجدول جاهزاً لإدخال بيانات جديدة، بينما `DROP TABLE` تزيل الجدول وبياناته نهائياً (ويُفضل `DROP TABLE IF EXISTS` لتجنب الأخطاء)."
+    ]
+  },
+  "concepts": [
+    {
+      "id": "eis-s04-c1",
+      "title": "الفرق بين هيكل الجدول (DDL) ومحتوى البيانات (DML) (شريحة 3)",
+      "tag": "DDL vs DML",
+      "explanation": "عشان ما تتلخبطش في أسئلة الامتحان، لازم تفرق بين نوعين أساسيين من أوامر SQL:\n\n1) هيكل الجدول — `DDL` (Data Definition Language):\n- التصميم: يتعامل مع الأعمدة وأنواع البيانات والقيود.\n- الأوامر: `CREATE`, `ALTER`, `DROP`, `TRUNCATE`.\n- التأثير: حفظ تلقائي فوري بدون تراجع.\n\n2) محتوى البيانات — `DML` (Data Manipulation Language):\n- المحتوى: يتعامل مع الصفوف والسجلات المخزنة بالداخل.\n- الأوامر: `INSERT`, `UPDATE`, `DELETE`, `SELECT` (وهو موضوع السكشن الخامس).",
+      "analogy": "لو الجدول عامل زي عمارة: `DDL` هو المعماري والهدم والبناء (إضافة غرفة، توسيع باب، هدم العمارة)، وتنفيذه بيتم فوراً على الخرسانة بدون تراجع. أما `DML` فهو السكان والأثاث اللي جوه الشقق (إضافة ساكن، تعديل بياناته، نقل عفش، أو استعلام عن السكان).",
+      "keywords": [
+        {
+          "term": "DDL",
+          "definition": "أوامر تتعامل مع تصميم وهيكل الجدول (CREATE, ALTER, DROP, TRUNCATE) ولها حفظ تلقائي فوري."
+        },
+        {
+          "term": "DML",
+          "definition": "أوامر تتعامل مع محتوى البيانات والصفوف داخل الجدول (INSERT, UPDATE, DELETE, SELECT)."
+        }
+      ]
+    },
+    {
+      "id": "eis-s04-c2",
+      "title": "العمليات الأربع لتعديل الأعمدة عبر ALTER TABLE (شرائح 4–6)",
+      "tag": "تعديل الأعمدة",
+      "explanation": "باستخدام أمر `ALTER TABLE` نقدر ننفذ 4 تعديلات أساسية على أعمدة أي جدول موجود:\n\n1) إضافة عمود جديد (`ADD`):\n```sql\nALTER TABLE Students\nADD Email VARCHAR(100);\n```\n(إذا كان في الجدول صفوف مثل أحمد ومنى، يظهر العمود الجديد `Email` بقيمة `NULL` لتلك الصفوف).\n\n2) تعديل نوع وسعة العمود (`ALTER COLUMN ... TYPE`):\n```sql\nALTER TABLE Students\nALTER COLUMN Name TYPE VARCHAR(150);\n```\n\n3) تغيير اسم العمود (`RENAME COLUMN ... TO`):\n```sql\nALTER TABLE Students\nRENAME COLUMN Age TO StudentAge;\n\nALTER TABLE Students\nRENAME COLUMN Dept TO Major;\n```\n\n4) حذف عمود نهائياً (`DROP COLUMN`):\n```sql\nALTER TABLE Students\nDROP COLUMN Email;\n```\nيُزيل العمود وكل بياناته نهائياً من الجدول.",
+      "analogy": "أمر `ALTER TABLE` هو مدير الصيانة للجدول: بـ `ADD` يبني خانة جديدة (تبدأ فاضية `NULL`)، وبـ `ALTER COLUMN ... TYPE` يوسّع مقاس الخانة من 50 لـ 150 حرفاً، وبـ `RENAME COLUMN` يغيّر اليافطة المكتوبة على الخانة من `Dept` لـ `Major`، وبـ `DROP COLUMN` يشيل الخانة ببياناتها نهائياً.",
+      "keywords": [
+        {
+          "term": "ADD",
+          "definition": "إدراج عمود جديد داخل الجدول مثل ALTER TABLE Students ADD Email VARCHAR(100);"
+        },
+        {
+          "term": "ALTER COLUMN ... TYPE",
+          "definition": "تحديث نوع أو سعة عمود حالي مثل TYPE VARCHAR(150)."
+        },
+        {
+          "term": "RENAME COLUMN ... TO",
+          "definition": "تعديل اسم العمود الحالي مع الحفاظ على بياناته مثل RENAME COLUMN Dept TO Major;"
+        },
+        {
+          "term": "DROP COLUMN",
+          "definition": "إزالة العمود وبياناته نهائياً من الجدول."
+        }
+      ]
+    },
+    {
+      "id": "eis-s04-c3",
+      "title": "تغيير اسم الجدول، تفريغ البيانات (TRUNCATE)، والحذف النهائي (DROP) (شرائح 7–8)",
+      "tag": "إدارة الجدول",
+      "explanation": "1) تغيير اسم الجدول بالكامل (`RENAME TO`):\nلإعادة تسمية جدول `students` إلى `Uni_Students` مع الحفاظ على بياناته في PostgreSQL:\n```sql\nALTER TABLE students\nRENAME TO Uni_Students;\n```\n(ملاحظة عملية: في شريحة التطبيق العملي ذُكرت أيضاً `RENAME TABLE ... TO ...`، لكن الصيغة المعتمدة في PostgreSQL هي `ALTER TABLE ... RENAME TO ...;`).\n\n2) تفريغ جميع الصفوف مع بقاء الهيكل (`TRUNCATE TABLE`):\n```sql\nTRUNCATE TABLE Uni_Students;\n```\nهذا الأمر يحذف كل الصفوف (101 أحمد، 102 منى) ولكن يُبقي هيكل الجدول وأعمدته (`ID, Name, Major`) جاهزاً لإدخال بيانات جديدة.\n\n3) حذف الجدول نهائياً من قاعدة البيانات (`DROP TABLE`):\n```sql\nDROP TABLE Students;\n```\nيزيل الجدول والبيانات بالكامل بحيث لم يعد الجدول موجوداً في قاعدة البيانات.\n\n• الحذف الآمن (`IF EXISTS`):\n```sql\nDROP TABLE IF EXISTS Students;\n```\nنضيف `IF EXISTS` لتجنب ظهور رسالة خطأ إذا لم يكن الجدول موجوداً أصلاً.",
+      "analogy": "الفرق بين `TRUNCATE` و `DROP` مهم جداً في الامتحان: `TRUNCATE` عامل زي إنك تفضّي السبورة من الكتابة لكن السبورة نفسها لسه متعلقة وجاهزة تكتب عليها تاني. أما `DROP` فهو إنك تفك السبورة وتخرجها بره القاعة خالص!",
+      "keywords": [
+        {
+          "term": "ALTER TABLE ... RENAME TO",
+          "definition": "إعادة تسمية الجدول بالكامل في PostgreSQL مع الحفاظ على بياناته."
+        },
+        {
+          "term": "TRUNCATE TABLE",
+          "definition": "تفريغ جميع الصفوف من الجدول مع بقاء هيكل الجدول وأعمدته جاهزة للإدخال."
+        },
+        {
+          "term": "DROP TABLE [IF EXISTS]",
+          "definition": "حذف الجدول وبياناته نهائياً من قاعدة البيانات؛ و IF EXISTS تمنع الخطأ لو لم يكن موجوداً."
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "eis-s04-t1",
+      "title": "مقارنة بين DDL (هيكل الجدول) و DML (محتوى البيانات) (شريحة 3)",
+      "caption": "سؤال امتحان كلاسيكي في التمييز بين أوامر الهيكل وأوامر البيانات.",
+      "headers": ["وجه المقارنة", "DDL (هيكل الجدول)", "DML (محتوى البيانات)"],
+      "rows": [
+        ["التركيز", "التصميم: الأعمدة وأنواع البيانات والقيود", "المحتوى: الصفوف والسجلات المخزنة بالداخل"],
+        ["الأوامر الأساسية", "CREATE, ALTER, DROP, TRUNCATE", "INSERT, UPDATE, DELETE, SELECT"],
+        ["التأثير", "حفظ تلقائي فوري بدون تراجع", "تعديل وإدارة السجلات داخل الجداول"]
+      ]
+    },
+    {
+      "id": "eis-s04-t2",
+      "title": "ملخص أوامر تعديل وحذف الجداول والأعمدة في PostgreSQL (شرائح 4–8)",
+      "caption": "كل صيغ الأوامر المطلوبة في السكشن الرابع مع وظيفتها.",
+      "headers": ["العملية", "الأمر في SQL", "النتيجة"],
+      "rows": [
+        ["إضافة عمود", "ALTER TABLE Students ADD Email VARCHAR(100);", "إدراج عمود جديد (بقيمة NULL للصفوف الحالية)"],
+        ["تعديل نوع/سعة عمود", "ALTER TABLE Students ALTER COLUMN Name TYPE VARCHAR(150);", "تحديث نوع أو طول العمود"],
+        ["إعادة تسمية عمود", "ALTER TABLE Students RENAME COLUMN Dept TO Major;", "تغيير اسم العمود مع بقاء بياناته"],
+        ["حذف عمود", "ALTER TABLE Students DROP COLUMN Email;", "إزالة العمود وبياناته نهائياً"],
+        ["إعادة تسمية جدول", "ALTER TABLE students RENAME TO Uni_Students;", "تغيير اسم الجدول بالكامل"],
+        ["تفريغ الصفوف", "TRUNCATE TABLE Uni_Students;", "حذف كل الصفوف مع بقاء هيكل الجدول"],
+        ["حذف جدول نهائياً", "DROP TABLE IF EXISTS Students;", "إزالة الجدول والبيانات بأمان دون خطأ إذا لم يوجد"]
+      ]
+    }
+  ],
+  "workedExamples": [
+    {
+      "id": "eis-s04-ex1",
+      "title": "التطبيق العملي المتسلسل على جدول Students (شريحة 9)",
+      "problem": "نفّذ التعديلات التالية بالترتيب على جدول `Students`: (1) إضافة عمود `Email` بسعة `VARCHAR(100)`، (2) تعديل سعة عمود `Name` إلى `VARCHAR(150)`، (3) تغيير اسم عمود `Dept` إلى `Major`، (4) تغيير اسم الجدول إلى `Uni_Students`، (5) تفريغ جميع الصفوف مع بقاء الهيكل.",
+      "steps": [
+        "1) إضافة عمود البريد الإلكتروني:\nALTER TABLE Students ADD Email VARCHAR(100);",
+        "2) تعديل نوع وسعة عمود الاسم:\nALTER TABLE Students ALTER COLUMN Name TYPE VARCHAR(150);",
+        "3) تغيير اسم عمود القسم ثم تغيير اسم الجدول بالكامل في PostgreSQL:\nALTER TABLE Students RENAME COLUMN Dept TO Major;\nALTER TABLE Students RENAME TO Uni_Students;",
+        "4) تفريغ جميع الصفوف مع بقاء الهيكل:\nTRUNCATE TABLE Uni_Students;"
+      ],
+      "answer": "يظل جدول `Uni_Students` موجوداً بهيكله المحدّث (`ID, Name VARCHAR(150), Major, Email`) ولكنه فارغ من الصفوف وجاهز لإدخال بيانات جديدة."
+    },
+    {
+      "id": "eis-s04-ex2",
+      "title": "حل التكليف المطلوب: تعديل وحذف جدول Books (شريحة 10)",
+      "problem": "اكتب أوامر SQL لتنفيذ المطلوب على جدول `Books`:\n1) إضافة عمود `author`.\n2) تعديل سعة `title` إلى `VARCHAR(200)`.\n3) إعادة تسمية `price` إلى `book_price`.\n4) تفريغ بيانات الجدول بأمر `TRUNCATE`.\n5) حذف الجدول نهائياً بأمر `DROP`.",
+      "steps": [
+        "1) إضافة عمود author:\nALTER TABLE Books ADD author VARCHAR(100);",
+        "2) تعديل سعة title:\nALTER TABLE Books ALTER COLUMN title TYPE VARCHAR(200);",
+        "3) إعادة تسمية price إلى book_price:\nALTER TABLE Books RENAME COLUMN price TO book_price;",
+        "4) تفريغ بيانات الجدول:\nTRUNCATE TABLE Books;",
+        "5) حذف الجدول نهائياً (بالصيغة الآمنة):\nDROP TABLE IF EXISTS Books;"
+      ],
+      "answer": "تم تنفيذ سلسلة أوامر DDL كاملة من تعديل الأعمدة إلى تفريغ الصفوف ثم إزالة الجدول نهائياً من قاعدة البيانات."
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "fc-01",
+      "front": "ما الفرق الأساسي بين لغة DDL ولغة DML؟",
+      "back": "DDL تتعامل مع هيكل الجدول (الأعمدة، الأنواع، القيود) بأوامر CREATE, ALTER, DROP, TRUNCATE وتُحفظ فوراً بدون تراجع؛ أما DML فتتعامل مع محتوى البيانات (الصفوف) بأوامر INSERT, UPDATE, DELETE, SELECT.",
+      "hint": "هيكل الجدول vs محتوى البيانات"
+    },
+    {
+      "id": "fc-02",
+      "front": "ما الأوامر الأربعة التي تنتمي إلى DDL؟",
+      "back": "CREATE، ALTER، DROP، TRUNCATE.",
+      "hint": "4 أوامر لهيكل الجدول"
+    },
+    {
+      "id": "fc-03",
+      "front": "كيف نضيف عموداً جديداً باسم `Email` وسعة `VARCHAR(100)` لجدول `Students`؟",
+      "back": "`ALTER TABLE Students ADD Email VARCHAR(100);` — وتظهر قيمة العمود الجديد `NULL` في الصفوف الموجودة مسبقاً.",
+      "hint": "ALTER TABLE ... ADD ..."
+    },
+    {
+      "id": "fc-04",
+      "front": "كيف نعدّل سعة عمود `Name` إلى `VARCHAR(150)` في PostgreSQL؟",
+      "back": "`ALTER TABLE Students ALTER COLUMN Name TYPE VARCHAR(150);`",
+      "hint": "ALTER COLUMN ... TYPE ..."
+    },
+    {
+      "id": "fc-05",
+      "front": "كيف نغيّر اسم عمود `Dept` إلى `Major` في جدول `Students`؟",
+      "back": "`ALTER TABLE Students RENAME COLUMN Dept TO Major;`",
+      "hint": "RENAME COLUMN old TO new"
+    },
+    {
+      "id": "fc-06",
+      "front": "كيف نحذف عمود `Email` من جدول `Students`؟",
+      "back": "`ALTER TABLE Students DROP COLUMN Email;` (يزيل العمود وبياناته نهائياً).",
+      "hint": "DROP COLUMN"
+    },
+    {
+      "id": "fc-07",
+      "front": "كيف نغيّر اسم جدول `students` بالكامل إلى `Uni_Students`؟",
+      "back": "`ALTER TABLE students RENAME TO Uni_Students;`",
+      "hint": "ALTER TABLE ... RENAME TO ..."
+    },
+    {
+      "id": "fc-08",
+      "front": "ما الفرق الجوهري بين `TRUNCATE TABLE` و `DROP TABLE`؟",
+      "back": "`TRUNCATE TABLE` تفرّغ جميع الصفوف وتُبقي هيكل الجدول وأعمدته جاهزة للإدخال، بينما `DROP TABLE` تحذف الجدول والبيانات بالكامل من قاعدة البيانات.",
+      "hint": "بقاء الهيكل vs إزالة الجدول كله"
+    },
+    {
+      "id": "fc-09",
+      "front": "كيف نحذف جدول `Students` بأمان لتجنب رسالة الخطأ إذا لم يكن موجوداً؟",
+      "back": "`DROP TABLE IF EXISTS Students;`",
+      "hint": "IF EXISTS"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-01",
+      "question": "أي من المجموعات التالية تضم أوامر لغة تعريف البيانات (DDL) فقط؟",
+      "options": [
+        "SELECT, INSERT, UPDATE, DELETE",
+        "CREATE, ALTER, DROP, TRUNCATE",
+        "WHERE, BETWEEN, IN, LIKE",
+        "ADD, SET, VALUES, FROM"
+      ],
+      "correctIndex": 1,
+      "explanation": "في شريحة 3: أوامر هيكل الجدول (DDL) هي `CREATE, ALTER, DROP, TRUNCATE`، بينما `INSERT, UPDATE, DELETE, SELECT` هي أوامر محتوى البيانات (DML)."
+    },
+    {
+      "id": "q-02",
+      "question": "ما سمة تأثير أوامر `DDL` عند تنفيذها كما ورد في السكشن؟",
+      "options": [
+        "لا تُنفّذ إلا بعد كتابة SELECT",
+        "حفظ تلقائي فوري بدون تراجع",
+        "تؤثر على الصفوف فقط دون الأعمدة",
+        "تحتاج لإعادة تثبيت pgAdmin"
+      ],
+      "correctIndex": 1,
+      "explanation": "وفق شريحة 3: أوامر هيكل الجدول (DDL) تأثيرها «حفظ تلقائي فوري بدون تراجع»."
+    },
+    {
+      "id": "q-03",
+      "question": "عند تنفيذ `ALTER TABLE Students ADD Email VARCHAR(100);` على جدول يحتوي على صفين (أحمد ومنى)، ماذا تكون قيمة عمود `Email` في الصفين؟",
+      "options": [
+        "سلسلة فارغة '' تلقائياً",
+        "0",
+        "NULL",
+        "يتم حذف الصفين تلقائياً"
+      ],
+      "correctIndex": 2,
+      "explanation": "كما يظهر في شريحة 5 (بعد التعديل After): الصفوف الموجودة مسبقاً تحصل على القيمة `NULL` في العمود المضاف حديثاً."
+    },
+    {
+      "id": "q-04",
+      "question": "ما الأمر الصحيح لتعديل نوع وسعة عمود `Name` في جدول `Students` ليصبح `VARCHAR(150)` في PostgreSQL؟",
+      "options": [
+        "ALTER TABLE Students MODIFY Name VARCHAR(150);",
+        "ALTER TABLE Students ALTER COLUMN Name TYPE VARCHAR(150);",
+        "UPDATE TABLE Students SET Name = VARCHAR(150);",
+        "CHANGE COLUMN Name TO VARCHAR(150);"
+      ],
+      "correctIndex": 1,
+      "explanation": "في شريحة 4 و 5: الصيغة الصحيحة في PostgreSQL هي `ALTER TABLE Students ALTER COLUMN Name TYPE VARCHAR(150);`."
+    },
+    {
+      "id": "q-05",
+      "question": "أي أمر يُستخدم لتغيير اسم العمود `Dept` إلى `Major` في جدول `Students`؟",
+      "options": [
+        "ALTER TABLE Students RENAME COLUMN Dept TO Major;",
+        "ALTER TABLE Students CHANGE Dept Major;",
+        "RENAME COLUMN Dept INTO Major;",
+        "ALTER TABLE Students DROP COLUMN Dept;"
+      ],
+      "correctIndex": 0,
+      "explanation": "في شريحة 6: `ALTER TABLE Students RENAME COLUMN Dept TO Major;` يعيد تسمية العمود مع الحفاظ على بياناته."
+    },
+    {
+      "id": "q-06",
+      "question": "أمر `ALTER TABLE Students DROP COLUMN Email;` يحذف العمود `Email` مؤقتاً مع إمكانية عرض بياناته لاحقاً.",
+      "options": [
+        "صحيح",
+        "خطأ"
+      ],
+      "correctIndex": 1,
+      "explanation": "خطأ! استخدام `DROP COLUMN` يزيل العمود وبياناته نهائياً من الجدول (شريحة 4 و 6)."
+    },
+    {
+      "id": "q-07",
+      "question": "ما الأمر الصحيح في شريحة 7 لتغيير اسم جدول `students` بالكامل إلى `Uni_Students`؟",
+      "options": [
+        "ALTER TABLE students RENAME TO Uni_Students;",
+        "TRUNCATE TABLE students TO Uni_Students;",
+        "DROP TABLE students INTO Uni_Students;",
+        "UPDATE students SET NAME = 'Uni_Students';"
+      ],
+      "correctIndex": 0,
+      "explanation": "في شريحة 7: تغيير اسم الجدول بالكامل يتم عبر `ALTER TABLE students RENAME TO Uni_Students;`."
+    },
+    {
+      "id": "q-08",
+      "question": "ماذا يحدث بعد تنفيذ الأمر `TRUNCATE TABLE Uni_Students;`؟",
+      "options": [
+        "يُحذف الجدول بالكامل ولا يعود موجوداً في قاعدة البيانات",
+        "تُحذف جميع الصفوف مع بقاء هيكل الجدول وأعمدته جاهزة لإدخال بيانات جديدة",
+        "يُحذف عمود واحد فقط من الجدول",
+        "تتغير أسماء جميع الأعمدة إلى NULL"
+      ],
+      "correctIndex": 1,
+      "explanation": "وفق شريحة 7: `TRUNCATE` يقوم بتفريغ جميع الصفوف مع بقاء الهيكل (الهيكل جاهز لإدخال بيانات جديدة — لا توجد صفوف)."
+    },
+    {
+      "id": "q-09",
+      "question": "يقوم أمر `DROP TABLE Students;` بحذف الصفوف فقط مع الإبقاء على هيكل الجدول.",
+      "options": [
+        "صحيح",
+        "خطأ"
+      ],
+      "correctIndex": 1,
+      "explanation": "خطأ! هذا وصف `TRUNCATE TABLE`؛ أما `DROP TABLE` فيزيل الجدول وبياناته بالكامل بحيث لم يعد موجوداً في قاعدة البيانات (شريحة 8)."
+    },
+    {
+      "id": "q-10",
+      "question": "ما الفائدة من إضافة `IF EXISTS` في الأمر `DROP TABLE IF EXISTS Students;`؟",
+      "options": [
+        "تفريغ الصفوف بدلاً من حذف الجدول",
+        "تجنب رسائل الخطأ إذا لم يكن الجدول موجوداً في قاعدة البيانات",
+        "إنشاء نسخة احتياطية قبل الحذف",
+        "حذف الأعمدة الفارغة فقط"
+      ],
+      "correctIndex": 1,
+      "explanation": "في شريحة 8: `DROP TABLE IF EXISTS Students;` يُسمى «الحذف الآمن لتجنب رسائل الخطأ»."
+    },
+    {
+      "id": "q-11",
+      "question": "لإزالة عمود `Email` وبياناته من جدول `Students` نستخدم:",
+      "options": [
+        "ALTER TABLE Students TRUNCATE COLUMN Email;",
+        "ALTER TABLE Students DROP COLUMN Email;",
+        "DELETE COLUMN Email FROM Students;",
+        "ALTER TABLE Students REMOVE Email;"
+      ],
+      "correctIndex": 1,
+      "explanation": "في شريحة 4 و 6: لحذف عمود نستخدم `ALTER TABLE Students DROP COLUMN Email;`."
+    }
+  ],
+  "checklist": [
+    {
+      "id": "chk-01",
+      "section": "DDL مقابل DML",
+      "label": "أفرّق بدقة بين أوامر DDL (هيكل الجدول) وأوامر DML (محتوى البيانات)"
+    },
+    {
+      "id": "chk-02",
+      "section": "تعديل الأعمدة",
+      "label": "أكتب أوامر `ALTER TABLE` الأربعة: `ADD` و `ALTER COLUMN ... TYPE` و `RENAME COLUMN ... TO` و `DROP COLUMN`"
+    },
+    {
+      "id": "chk-03",
+      "section": "إدارة وحذف الجدول",
+      "label": "أغيّر اسم الجدول (`RENAME TO`) وأفرّق بين `TRUNCATE TABLE` و `DROP TABLE [IF EXISTS]`"
+    },
+    {
+      "id": "chk-04",
+      "section": "التطبيق العملي",
+      "label": "أطبّق سلسلة تعديلات `Students` وتكليف تعديل وحذف جدول `Books` بنجاح"
+    }
+  ]
+}
