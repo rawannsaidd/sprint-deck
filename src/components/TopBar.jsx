@@ -173,7 +173,7 @@ export default function TopBar({
             onClick={onNavigateDashboard}
             className="group flex items-center gap-2.5 rounded-lg py-1 pr-2 text-left transition hover:opacity-90"
           >
-            <div className="hidden sm:block">
+            <div className="flex shrink-0 items-center whitespace-nowrap">
 
 <span className="text-lg font-bold tracking-tight text-zinc-100 transition-all duration-200 group-hover:text-sky-300 group-hover:drop-shadow-[0_0_12px_rgba(56,189,248,0.85)]">SprintDeck</span>
 
