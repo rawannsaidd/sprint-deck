@@ -70,7 +70,7 @@ export default function Dashboard({
     return {
       isTbd: true,
       headline: `${fallbackDays} Days · Exam Sprint Window`,
-      subline: 'Exam dates are currently Date TBD — countdown uses your fallback sprint window.',
+      subline: "Exam schedule isn't out yet — using a default countdown for now",
       infos,
     };
   }, [examSettings]);
@@ -115,10 +115,7 @@ export default function Dashboard({
 
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/20 bg-sky-500/10 px-3 py-1 text-[11px] font-medium text-sky-300">
-              <Calendar className="h-3.5 w-3.5" />
-              <span>{bannerCountdown.isTbd ? 'Date TBD · Fallback Countdown' : 'Upcoming Exam Countdown'}</span>
-            </div>
+
             <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
               {bannerCountdown.headline}
             </h1>
@@ -128,7 +125,7 @@ export default function Dashboard({
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-4 rounded-xl border border-white/[0.08] bg-black/30 px-4 py-2.5">
               <div>
-                <p className="text-[11px] text-zinc-500">Chapters Done</p>
+                <p className="text-[11px] text-zinc-500">Lectures Done</p>
                 <p className="font-mono text-sm font-semibold text-zinc-100">
                   {completedChaptersCount}/{totalChaptersCount}
                 </p>
@@ -159,26 +156,6 @@ export default function Dashboard({
               <span>Exam Settings</span>
             </button>
           </div>
-        </div>
-
-        {/* Per-course countdown strip */}
-        <div className="relative mt-5 flex flex-wrap gap-2 border-t border-white/[0.06] pt-4">
-          {bannerCountdown.infos.map(({ course, info }) => (
-            <div
-              key={course.id}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/[0.07] bg-white/[0.025] px-2.5 py-1.5 text-[11px]"
-            >
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: course.accent }}
-              />
-              <span className="font-medium text-zinc-300">{course.title}</span>
-              <span className="text-zinc-600">·</span>
-              <span className="font-mono text-zinc-400">
-                {info.isTbd ? `Date TBD (${info.daysLeft}d)` : `${info.dateLabel} (${info.countdownText})`}
-              </span>
-            </div>
-          ))}
         </div>
       </section>
 

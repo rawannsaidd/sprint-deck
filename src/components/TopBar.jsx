@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookOpen,
   Coffee,
   Flame,
   Menu,
@@ -174,11 +173,10 @@ export default function TopBar({
             onClick={onNavigateDashboard}
             className="group flex items-center gap-2.5 rounded-lg py-1 pr-2 text-left transition hover:opacity-90"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-400/25 bg-sky-500/10 text-sky-400 shadow-inner">
-              <BookOpen className="h-4 w-4" />
-            </div>
             <div className="hidden sm:block">
-              <span className="text-sm font-semibold tracking-tight text-zinc-100">SprintDeck</span>
+
+<span className="text-lg font-bold tracking-tight text-zinc-100 transition-all duration-200 group-hover:text-sky-300 group-hover:drop-shadow-[0_0_12px_rgba(56,189,248,0.85)]">SprintDeck</span>
+
               <span className="ml-2 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-400">
                 Exam Hub
               </span>

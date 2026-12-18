@@ -119,7 +119,31 @@
       "titleAr": "GovTech والمالية العامة",
       "accent": "#fbbf24",
       "examDate": null,
-      "chapters": []
+      "chapterNotes": [
+        {
+          "beforeChapterId": "gov-l09",
+          "text": "ملاحظة: المحاضرة 7 مش مرفوعة على المنصة — الترقيم مطابق للمنصة."
+        },
+        {
+          "beforeChapterId": "gov-l09",
+          "text": "ملاحظة: المحاضرة 8 مش مرفوعة على المنصة — الترقيم مطابق للمنصة."
+        }
+      ],
+      "chapters": [
+        "gov-l01",
+        "gov-l02",
+        "gov-l03",
+        "gov-l04",
+        "gov-l05",
+        "gov-l06",
+        "gov-l09",
+        "gov-bot",
+        "gov-l10",
+        "gov-phillips",
+        "gov-l11",
+        "gov-l12",
+        "gov-graph"
+      ]
     }
   ]
 }
