@@ -352,8 +352,8 @@ export default function PdfViewer({ chapter, accent = '#38bdf8' }) {
       if (loadingTask) {
         loadingTask.destroy().catch(() => {});
       }
-      if (loadedDoc) {
-        loadedDoc.destroy().catch(() => {});
+if (typeof loadedDoc?.destroy === 'function') {
+        loadedDoc.destroy()?.catch?.(() => {});
       }
     };
   }, [resolvedUrl, retryNonce]);

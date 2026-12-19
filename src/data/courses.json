@@ -142,7 +142,26 @@
         "gov-phillips",
         "gov-l11",
         "gov-l12",
-        "gov-graph"
+        "gov-graph",
+{
+          "id": "govtech-finance-summary-pdf",
+          "type": "pdf",
+          "title": "ملخص المالية العامة",
+          "subtitle": "عرض PDF مباشر",
+          "sourceRef": "PDF Summary",
+          "estimatedMinutes": 15,
+          "pdfUrl": "pdfs/govtech-finance/ملخص ماليه عامه.pdf"
+        },
+        {
+          "id": "govtech-finance-qb-pdf",
+          "type": "pdf",
+          "title": "بنك أسئلة المالية العامة",
+          "subtitle": "عرض PDF مباشر",
+          "sourceRef": "Question Bank",
+          "estimatedMinutes": 20,
+          "pdfUrl": "pdfs/govtech-finance/بنك الاسأله.pdf"
+        }
+
       ]
     }
   ]

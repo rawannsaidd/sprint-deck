@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronRight,
@@ -19,7 +19,40 @@ export default function Sidebar({
   mobileOpen,
   onCloseMobile,
 }) {
-  const [expandedCourses, setExpandedCourses] = useState({});
+  const activeCourseId = useMemo(() => {
+    if (!activeChapterId) return null;
+    const match = courses.find((course) =>
+      course.resolvedChapters.some((ch) => ch.id === activeChapterId)
+    );
+    return match ? match.id : null;
+  }, [activeChapterId]);
+
+  const [expandedCourses, setExpandedCourses] = useState(() =>
+    activeCourseId ? { [activeCourseId]: true } : {}
+  );
+
+  const prevActiveCourseIdRef = useRef(activeCourseId);
+  const prevMobileOpenRef = useRef(mobileOpen);
+
+  useEffect(() => {
+    const courseChanged = prevActiveCourseIdRef.current !== activeCourseId;
+    const drawerJustOpened = !prevMobileOpenRef.current && mobileOpen;
+
+    prevActiveCourseIdRef.current = activeCourseId;
+    prevMobileOpenRef.current = mobileOpen;
+
+    if (!courseChanged && !(drawerJustOpened && activeCourseId)) return;
+
+    setExpandedCourses((prev) => {
+      if (!activeCourseId) {
+        return Object.keys(prev).length === 0 ? prev : {};
+      }
+      const hasOnlyActive =
+        prev[activeCourseId] === true &&
+        Object.keys(prev).every((key) => (key === activeCourseId ? prev[key] : !prev[key]));
+      return hasOnlyActive ? prev : { [activeCourseId]: true };
+    });
+  }, [activeCourseId, mobileOpen]);
 
   const q = searchQuery.trim().toLowerCase();
 
