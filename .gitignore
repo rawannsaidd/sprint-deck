@@ -9,7 +9,7 @@ dist-ssr/
 *.local
 
 # Study PDFs (kept local only)
-pdfs/
+/pdfs/
 
 # Editor & OS files
 .vscode/*
