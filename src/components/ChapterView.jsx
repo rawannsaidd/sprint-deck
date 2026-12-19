@@ -81,17 +81,17 @@ export default function ChapterView({
       {/* Breadcrumb & Mark Complete Header */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-zinc-400">
             <button
               type="button"
               onClick={onNavigateDashboard}
-              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 transition hover:bg-white/[0.06] hover:text-zinc-200"
+              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 transition hover:bg-[#EBF0F7] hover:text-slate-900 dark:hover:bg-white/[0.06] dark:hover:text-zinc-200"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Dashboard
             </button>
-            <span className="text-zinc-600">/</span>
-            <span className="inline-flex items-center gap-1.5 font-medium text-zinc-200">
+            <span className="text-slate-400 dark:text-zinc-600">/</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-zinc-200">
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: course?.accent || '#38bdf8' }}
@@ -105,18 +105,18 @@ export default function ChapterView({
             onClick={() => onToggleComplete(chapter.id)}
             className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
               isCompleted
-                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
-                : 'border-white/15 bg-white/[0.04] text-zinc-200 hover:border-white/25 hover:bg-white/[0.08]'
+                ? 'border-emerald-600/35 bg-emerald-500/10 text-emerald-800 hover:bg-emerald-500/15 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/25'
+                : 'border-[#D8E1EC] bg-white text-slate-700 shadow-xs hover:border-[#C3D0E0] hover:bg-[#EBF0F7] dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-200 dark:shadow-none dark:hover:border-white/25 dark:hover:bg-white/[0.08]'
             }`}
           >
             {isCompleted ? (
               <>
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                 <span>Completed</span>
               </>
             ) : (
               <>
-                <Circle className="h-4 w-4 text-zinc-400" />
+                <Circle className="h-4 w-4 text-slate-500 dark:text-zinc-400" />
                 <span>Mark as Complete</span>
               </>
             )}
@@ -125,11 +125,11 @@ export default function ChapterView({
 
         {/* Title Block */}
         <div className="space-y-2">
-          <h1 dir="auto" className="bidi-content text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          <h1 dir="auto" className="bidi-content text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
             {chapter.title}
           </h1>
           {chapter.subtitle && (
-            <p dir="auto" className="bidi-content text-sm text-zinc-400">
+            <p dir="auto" className="bidi-content text-sm text-slate-600 dark:text-zinc-400">
               {chapter.subtitle}
             </p>
           )}
@@ -137,16 +137,16 @@ export default function ChapterView({
           {(chapter.sourceRef || chapter.estimatedMinutes) && (
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {chapter.sourceRef && (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] text-zinc-400">
-                  <FileText className="h-3.5 w-3.5 text-zinc-500" />
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] bg-white px-2.5 py-1 text-[11px] text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400">
+                  <FileText className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
                   <span dir="auto" className="bidi-content">
                     {chapter.sourceRef}
                   </span>
                 </span>
               )}
               {chapter.estimatedMinutes && (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-400">
-                  <Clock className="h-3.5 w-3.5 text-zinc-500" />
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] bg-white px-2.5 py-1 font-mono text-[11px] text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400">
+                  <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
                   ~{chapter.estimatedMinutes} min
                 </span>
               )}
@@ -155,7 +155,7 @@ export default function ChapterView({
         </div>
 
         {!isPdf && (
-          <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/[0.08] bg-[#111319] p-1.5">
+          <div className="flex flex-wrap gap-1.5 rounded-xl border border-[#D8E1EC] bg-white p-1.5 shadow-sm dark:border-white/[0.08] dark:bg-[#111319] dark:shadow-none">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -166,16 +166,21 @@ export default function ChapterView({
                   onClick={() => onChangeTab(tab.id)}
                   className={`flex flex-1 min-w-[100px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition ${
                     active
-                      ? 'bg-white/[0.1] text-white shadow-sm'
-                      : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+                      ? 'bg-[#EBF0F7] text-slate-900 shadow-xs dark:bg-white/[0.1] dark:text-white dark:shadow-sm'
+                      : 'text-slate-600 hover:bg-[#F4F6FA] hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-white/[0.04] dark:hover:text-zinc-200'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" style={active ? { color: course?.accent || '#38bdf8' } : undefined} />
+                  <Icon
+                    className={`h-3.5 w-3.5 ${active ? 'text-sky-700 dark:text-[var(--course-accent)]' : ''}`}
+                    style={active ? { '--course-accent': course?.accent || '#38bdf8' } : undefined}
+                  />
                   <span>{tab.label}</span>
                   {tab.badge && (
                     <span
                       className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
-                        active ? 'bg-white/10 text-zinc-100' : 'bg-white/[0.04] text-zinc-500'
+                        active
+                          ? 'bg-white text-slate-800 dark:bg-white/10 dark:text-zinc-100'
+                          : 'bg-[#F4F6FA] text-slate-500 dark:bg-white/[0.04] dark:text-zinc-500'
                       }`}
                     >
                       {tab.badge}
@@ -216,17 +221,17 @@ export default function ChapterView({
 
       {/* Chapter Sequence Navigation Footer */}
       {(prevChapter || nextChapter) && (
-        <div className="flex items-center justify-between gap-4 border-t border-white/[0.08] pt-6">
+        <div className="flex items-center justify-between gap-4 border-t border-[#D8E1EC] pt-6 dark:border-white/[0.08]">
           {prevChapter ? (
             <button
               type="button"
               onClick={() => onSelectChapter(prevChapter.id, activeTab)}
-              className="flex max-w-[48%] items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-left transition hover:bg-white/[0.07]"
+              className="flex max-w-[48%] items-center gap-2.5 rounded-xl border border-[#D8E1EC] bg-white px-4 py-2.5 text-left shadow-xs transition hover:bg-[#EBF0F7] dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none dark:hover:bg-white/[0.07]"
             >
-              <ArrowLeft className="h-4 w-4 shrink-0 text-zinc-400" />
+              <ArrowLeft className="h-4 w-4 shrink-0 text-slate-500 dark:text-zinc-400" />
               <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-wider text-zinc-500">Previous</p>
-                <p dir="auto" className="bidi-content truncate text-xs font-medium text-zinc-200">
+                <p className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-500">Previous</p>
+                <p dir="auto" className="bidi-content truncate text-xs font-medium text-slate-800 dark:text-zinc-200">
                   {prevChapter.title}
                 </p>
               </div>
@@ -239,15 +244,15 @@ export default function ChapterView({
             <button
               type="button"
               onClick={() => onSelectChapter(nextChapter.id, activeTab)}
-              className="flex max-w-[48%] items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-right transition hover:bg-white/[0.07]"
+              className="flex max-w-[48%] items-center gap-2.5 rounded-xl border border-[#D8E1EC] bg-white px-4 py-2.5 text-right shadow-xs transition hover:bg-[#EBF0F7] dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none dark:hover:bg-white/[0.07]"
             >
               <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-wider text-zinc-500">Next</p>
-                <p dir="auto" className="bidi-content truncate text-xs font-medium text-zinc-200">
+                <p className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-500">Next</p>
+                <p dir="auto" className="bidi-content truncate text-xs font-medium text-slate-800 dark:text-zinc-200">
                   {nextChapter.title}
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-zinc-400" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-zinc-400" />
             </button>
           )}
         </div>

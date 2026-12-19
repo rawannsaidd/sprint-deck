@@ -3,7 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090a0d" />
     <title>SprintDeck — Minimalist Study Hub</title>
+    <script>
+      (function () {
+        var theme = 'dark';
+        try {
+          var saved = window.localStorage.getItem('sprintdeck-theme');
+          if (saved === 'light' || saved === 'dark') {
+            theme = saved;
+          }
+        } catch (e) {}
+        var root = document.documentElement;
+        if (theme === 'dark') {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute('content', theme === 'dark' ? '#090a0d' : '#F4F6FA');
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -11,7 +33,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#090a0d] text-zinc-100 antialiased selection:bg-sky-500/30 selection:text-sky-100">
+  <body class="bg-[#F4F6FA] text-slate-900 antialiased selection:bg-sky-500/20 selection:text-sky-900 dark:bg-[#090a0d] dark:text-zinc-100 dark:selection:bg-sky-500/30 dark:selection:text-sky-100">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

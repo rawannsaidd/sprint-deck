@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { chaptersById } from './data/loadData';
 import { loadPersistedState, savePersistedState } from './utils/storage';
 import { playCompletionChime } from './utils/sound';
+import { useTheme } from './hooks/useTheme';
 import TopBar from './components/TopBar';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
@@ -16,6 +17,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [examModalOpen, setExamModalOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   // Persist every state change to localStorage
   useEffect(() => {
@@ -268,7 +270,7 @@ export default function App() {
   const activeChapter = activeChapterId ? chaptersById[activeChapterId] : null;
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#090a0d] text-zinc-100">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F4F6FA] text-slate-900 dark:bg-[#090a0d] dark:text-zinc-100">
       <TopBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -281,6 +283,8 @@ export default function App() {
         onPomodoroReset={handlePomodoroReset}
         onPomodoroSwitchMode={handlePomodoroSwitchMode}
         onPomodoroUpdateDurations={handlePomodoroUpdateDurations}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       {activeChapter ? (

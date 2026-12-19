@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
   Circle,
   FileText,
@@ -20,35 +19,35 @@ export default function Sidebar({
   mobileOpen,
   onCloseMobile,
 }) {
-  const [collapsedCourses, setCollapsedCourses] = useState({});
+  const [expandedCourses, setExpandedCourses] = useState({});
 
   const q = searchQuery.trim().toLowerCase();
 
   const toggleCourse = (courseId) => {
-    setCollapsedCourses((prev) => ({
+    setExpandedCourses((prev) => ({
       ...prev,
       [courseId]: !prev[courseId],
     }));
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#0c0e13]">
-      <div className="flex items-center justify-between border-b border-white/[0.07] px-3 py-3">
+    <div className="flex h-full flex-col bg-white dark:bg-[#0c0e13]">
+      <div className="flex items-center justify-between border-b border-[#D8E1EC] px-3 py-3 dark:border-white/[0.07]">
         <button
           type="button"
           onClick={() => {
             onSelectDashboard();
             onCloseMobile();
           }}
-          className="flex flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.06] hover:text-white"
+          className="flex flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-800 transition hover:bg-[#EBF0F7] hover:text-slate-900 dark:text-zinc-200 dark:hover:bg-white/[0.06] dark:hover:text-white"
         >
-          <LayoutDashboard className="h-4 w-4 text-sky-400" />
+          <LayoutDashboard className="h-4 w-4 text-sky-700 dark:text-sky-400" />
           <span>Dashboard Overview</span>
         </button>
         <button
           type="button"
           onClick={onCloseMobile}
-          className="ml-1 rounded-lg p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-white lg:hidden"
+          className="ml-1 rounded-lg p-1.5 text-slate-500 hover:bg-[#EBF0F7] hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white lg:hidden"
           aria-label="Close sidebar"
         >
           <X className="h-4 w-4" />
@@ -73,7 +72,8 @@ export default function Sidebar({
           const completedCount = course.resolvedChapters.filter(
             (ch) => completedChapters[ch.id]
           ).length;
-          const isCollapsed = q ? false : !!collapsedCourses[course.id];
+          const isExpanded = q ? true : !!expandedCourses[course.id];
+          const hasActiveChapter = course.resolvedChapters.some((ch) => ch.id === activeChapterId);
 
           const courseNotes = Array.isArray(course.chapterNotes) ? course.chapterNotes : [];
           const resolvedChapterIds = new Set(course.resolvedChapters.map((ch) => ch.id));
@@ -90,42 +90,60 @@ export default function Sidebar({
             <div
               key={key}
               dir="auto"
-              className="bidi-content mx-2 my-1 border-s border-white/10 ps-2.5 py-0.5 text-[11px] text-zinc-500"
+              className="bidi-content mx-2 my-1 border-s border-[#D8E1EC] ps-2.5 py-0.5 text-[11px] text-slate-500 dark:border-white/10 dark:text-zinc-500"
             >
               {note.text}
             </div>
           );
 
           return (
-            <div key={course.id} className="rounded-xl border border-white/[0.05] bg-white/[0.015]">
+            <div
+              key={course.id}
+              className={`rounded-xl border transition ${
+                hasActiveChapter
+                  ? 'border-[#C3D0E0] bg-[#EBF0F7]/75 dark:border-white/[0.14] dark:bg-white/[0.04]'
+                  : 'border-[#D8E1EC] bg-[#F4F6FA]/70 dark:border-white/[0.05] dark:bg-white/[0.015]'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => toggleCourse(course.id)}
-                className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition hover:bg-white/[0.03]"
+                aria-expanded={isExpanded}
+                aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${course.title}`}
+                className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left transition hover:bg-[#EBF0F7]/70 dark:hover:bg-white/[0.03]"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
                     style={{ backgroundColor: course.accent }}
                   />
-                  <span className="truncate text-xs font-semibold text-zinc-200">{course.title}</span>
+                  <span
+                    className={`truncate text-xs font-semibold ${
+                      hasActiveChapter
+                        ? 'text-slate-900 dark:text-white'
+                        : 'text-slate-800 dark:text-zinc-200'
+                    }`}
+                  >
+                    {course.title}
+                  </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="font-mono text-[10px] text-zinc-500">
+                  <span className="font-mono text-[10px] text-slate-500 dark:text-zinc-500">
                     {completedCount}/{course.resolvedChapters.length}
                   </span>
-                  {isCollapsed ? (
-                    <ChevronRight className="h-3.5 w-3.5 text-zinc-500" />
-                  ) : (
-                    <ChevronDown className="h-3.5 w-3.5 text-zinc-500" />
-                  )}
+                  <ChevronRight
+                    aria-hidden="true"
+                    className={`h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform duration-200 dark:text-zinc-500 ${
+                      isExpanded ? 'rotate-90' : ''
+                    }`}
+                  />
                 </div>
               </button>
 
-              {!isCollapsed && (
-                <div className="border-t border-white/[0.05] px-1.5 py-1.5 space-y-1">
+              {isExpanded && (
+                <div className="border-t border-[#D8E1EC] px-1.5 py-1.5 space-y-1 dark:border-white/[0.05]">
                   {filteredChapters.length === 0 ? (
-                    <p className="px-2.5 py-2 text-[11px] text-zinc-500">No chapters added yet</p>
+                    <p className="px-2.5 py-2 text-[11px] text-slate-500 dark:text-zinc-500">No chapters added yet</p>
                   ) : (
                     filteredChapters.map((ch) => {
                       const isActive = ch.id === activeChapterId;
@@ -149,22 +167,22 @@ export default function Sidebar({
                             }}
                             className={`group flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left transition ${
                               isActive
-                                ? 'bg-white/[0.08] text-white'
-                                : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+                                ? 'bg-[#EBF0F7] text-slate-900 dark:bg-white/[0.08] dark:text-white'
+                                : 'text-slate-600 hover:bg-[#EBF0F7]/70 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-white/[0.04] dark:hover:text-zinc-200'
                             }`}
                           >
                             {isDone ? (
-                              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
                             ) : (
                               <Circle
-                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-600 group-hover:text-zinc-400"
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-slate-600 dark:text-zinc-600 dark:group-hover:text-zinc-400"
                                 style={isActive ? { color: course.accent } : undefined}
                               />
                             )}
                             {isPdf && (
                               <span
                                 dir="ltr"
-                                className="mt-0.5 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400"
+                                className="mt-0.5 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600 border border-[#D8E1EC] dark:border-transparent dark:bg-white/[0.05] dark:text-zinc-400"
                               >
                                 <FileText className="h-2.5 w-2.5" />
                                 PDF
@@ -176,7 +194,7 @@ export default function Sidebar({
                               </p>
                               {quiz && quiz.total > 0 && (
                                 <div className="mt-1 flex flex-wrap items-center gap-1">
-                                  <span className="inline-block rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+                                  <span className="inline-block rounded border border-[#D8E1EC] bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:border-transparent dark:bg-white/[0.05] dark:text-zinc-400">
                                     Quiz {quiz.percentage}%
                                   </span>
                                 </div>
@@ -202,15 +220,15 @@ export default function Sidebar({
   return (
     <>
       {/* Desktop fixed-width sidebar */}
-      <aside className="hidden w-72 shrink-0 border-r border-white/[0.08] lg:block">
+      <aside className="hidden w-72 shrink-0 border-r border-[#D8E1EC] dark:border-white/[0.08] lg:block">
         <div className="sticky top-14 h-[calc(100vh-3.5rem)]">{sidebarContent}</div>
       </aside>
 
       {/* Mobile slide-over drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-xs" onClick={onCloseMobile} />
-          <div className="relative z-10 h-full w-72 border-r border-white/10 shadow-2xl">
+          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs dark:bg-black/70" onClick={onCloseMobile} />
+          <div className="relative z-10 h-full w-72 border-r border-[#D8E1EC] shadow-2xl dark:border-white/10">
             {sidebarContent}
           </div>
         </div>

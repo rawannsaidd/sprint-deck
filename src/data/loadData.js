@@ -39,6 +39,19 @@ export function resolvePdfUrl(rawUrl) {
   return `${normalizedBase}${cleanPath}`;
 }
 
+/**
+ * Official Fall 2026 final exam schedule (single source of truth).
+ * Keys must match course IDs in src/data/courses.json.
+ * Dates use strict local YYYY-MM-DD strings.
+ */
+export const DEFAULT_EXAM_DATES = {
+  govtech: '2026-12-28',
+  'applied-stats': '2026-12-31',
+  eis: '2027-01-04',
+  'it-risk-security': '2027-01-11',
+  ebusiness: '2027-01-14',
+};
+
 export const examPeriodFallbackDays =
   typeof coursesConfig.examPeriodFallbackDays === 'number' && coursesConfig.examPeriodFallbackDays > 0
     ? coursesConfig.examPeriodFallbackDays
@@ -80,6 +93,7 @@ export const courses = (coursesConfig.courses || []).map((course) => {
 
   return {
     ...course,
+    examDate: DEFAULT_EXAM_DATES[course.id] ?? course.examDate ?? null,
     resolvedChapters: [...explicitChapters, ...autoDiscoveredChapters],
   };
 });

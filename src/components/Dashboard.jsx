@@ -52,40 +52,92 @@ export default function Dashboard({
       info: getCourseExamInfo(c, examSettings),
     }));
 
-    const datedUpcoming = infos
-      .filter((item) => !item.info.isTbd && item.info.daysLeft >= 0)
+    const datedAll = infos
+      .filter((item) => !item.info.isTbd && typeof item.info.daysLeft === 'number')
       .sort((a, b) => a.info.daysLeft - b.info.daysLeft);
+
+    const datedUpcoming = datedAll.filter((item) => item.info.daysLeft >= 0);
 
     if (datedUpcoming.length > 0) {
       const nearest = datedUpcoming[0];
+      const { daysLeft, fullDateLabel } = nearest.info;
+
+      let headline;
+      let subline;
+      if (daysLeft === 0) {
+        headline = `Today · ${nearest.course.title}`;
+        subline = `Scheduled exam: ${fullDateLabel}`;
+      } else if (daysLeft === 1) {
+        headline = `1 Day until ${nearest.course.title}`;
+        subline = `Next scheduled exam: ${fullDateLabel}`;
+      } else {
+        headline = `${daysLeft} Days until ${nearest.course.title}`;
+        subline = `Next scheduled exam: ${fullDateLabel}`;
+      }
+
       return {
-        isTbd: false,
-        headline: `${nearest.info.daysLeft === 0 ? 'Today' : `${nearest.info.daysLeft} Days`} until ${nearest.course.title}`,
-        subline: `Next scheduled exam: ${nearest.info.dateLabel}`,
+        state: 'upcoming',
+        headline,
+        subline,
         infos,
       };
     }
 
-    const fallbackDays = examSettings?.fallbackDays || 14;
+    if (datedAll.length > 0) {
+      const lastExam = datedAll[datedAll.length - 1];
+      return {
+        state: 'completed',
+        headline: 'All exams completed',
+        subline: `Last scheduled exam was ${lastExam.info.fullDateLabel}`,
+        infos,
+      };
+    }
+
     return {
-      isTbd: true,
-      headline: `${fallbackDays} Days · Exam Sprint Window`,
-      subline: "Exam schedule isn't out yet — using a default countdown for now",
+      state: 'empty',
+      headline: 'No exam dates scheduled',
+      subline: 'Open Exam Settings to configure your final exam dates',
       infos,
     };
   }, [examSettings]);
 
   const filteredCourses = useMemo(() => {
-    if (!q) return courses;
-    return courses.filter((course) => {
-      const courseMatch =
-        course.title.toLowerCase().includes(q) || course.titleAr?.toLowerCase().includes(q);
-      const chapterMatch = course.resolvedChapters.some(
-        (ch) => ch.title?.toLowerCase().includes(q) || ch.subtitle?.toLowerCase().includes(q)
-      );
-      return courseMatch || chapterMatch;
+    const base = !q
+      ? courses
+      : courses.filter((course) => {
+          const courseMatch =
+            course.title.toLowerCase().includes(q) || course.titleAr?.toLowerCase().includes(q);
+          const chapterMatch = course.resolvedChapters.some(
+            (ch) => ch.title?.toLowerCase().includes(q) || ch.subtitle?.toLowerCase().includes(q)
+          );
+          return courseMatch || chapterMatch;
+        });
+
+    const examByCourseId = new Map(
+      bannerCountdown.infos.map((item, index) => [item.course.id, { info: item.info, index }])
+    );
+
+    return [...base].sort((a, b) => {
+      const entryA = examByCourseId.get(a.id);
+      const entryB = examByCourseId.get(b.id);
+      const infoA = entryA?.info;
+      const infoB = entryB?.info;
+
+      const hasDateA = infoA && !infoA.isTbd && typeof infoA.daysLeft === 'number';
+      const hasDateB = infoB && !infoB.isTbd && typeof infoB.daysLeft === 'number';
+
+      if (!hasDateA && !hasDateB) return (entryA?.index ?? 0) - (entryB?.index ?? 0);
+      if (!hasDateA) return 1;
+      if (!hasDateB) return -1;
+
+      const upcomingA = infoA.daysLeft >= 0;
+      const upcomingB = infoB.daysLeft >= 0;
+
+      if (upcomingA !== upcomingB) return upcomingA ? -1 : 1;
+      if (infoA.daysLeft !== infoB.daysLeft) return infoA.daysLeft - infoB.daysLeft;
+      return (entryA?.index ?? 0) - (entryB?.index ?? 0);
     });
-  }, [q]);
+  }, [q, bannerCountdown]);
 
   const filteredMistakes = useMemo(() => {
     return mistakes.filter((m) => {
@@ -110,37 +162,36 @@ export default function Dashboard({
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-8 px-4 py-6 sm:px-6 sm:py-8">
       {/* Exam Countdown Banner */}
-      <section className="relative w-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#12151e] via-[#0f1117] to-[#0b0d12] p-5 sm:p-6">
+      <section className="relative w-full min-w-0 overflow-hidden rounded-2xl border border-[#D8E1EC] bg-gradient-to-br from-white via-white to-[#EBF0F7] p-5 shadow-sm sm:p-6 dark:border-white/10 dark:from-[#12151e] dark:via-[#0f1117] dark:to-[#0b0d12] dark:shadow-none">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sky-500/10 blur-3xl" />
 
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2">
-
-            <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          <div className="min-w-0 space-y-2">
+            <h1 className="break-words text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
               {bannerCountdown.headline}
             </h1>
-            <p className="text-xs text-zinc-400 sm:text-sm">{bannerCountdown.subline}</p>
+            <p className="break-words text-xs text-slate-600 sm:text-sm dark:text-zinc-400">{bannerCountdown.subline}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-white/[0.08] bg-black/30 px-4 py-2.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-[#D8E1EC] bg-[#F4F6FA]/90 px-4 py-2.5 dark:border-white/[0.08] dark:bg-black/30">
               <div>
-                <p className="text-[11px] text-zinc-500">Lectures Done</p>
-                <p className="font-mono text-sm font-semibold text-zinc-100">
+                <p className="text-[11px] text-slate-500 dark:text-zinc-500">Lectures Done</p>
+                <p className="font-mono text-sm font-semibold text-slate-900 dark:text-zinc-100">
                   {completedChaptersCount}/{totalChaptersCount}
                 </p>
               </div>
-              <div className="h-7 w-px bg-white/10" />
+              <div className="h-7 w-px bg-[#D8E1EC] dark:bg-white/10" />
               <div>
-                <p className="text-[11px] text-zinc-500">Avg Quiz</p>
-                <p className="font-mono text-sm font-semibold text-zinc-100">
+                <p className="text-[11px] text-slate-500 dark:text-zinc-500">Avg Quiz</p>
+                <p className="font-mono text-sm font-semibold text-slate-900 dark:text-zinc-100">
                   {overallQuizAvg !== null ? `${overallQuizAvg}%` : '--'}
                 </p>
               </div>
-              <div className="h-7 w-px bg-white/10" />
+              <div className="h-7 w-px bg-[#D8E1EC] dark:bg-white/10" />
               <div>
-                <p className="text-[11px] text-zinc-500">Focus Blocks</p>
-                <p className="inline-flex items-center gap-1 font-mono text-sm font-semibold text-sky-300">
+                <p className="text-[11px] text-slate-500 dark:text-zinc-500">Focus Blocks</p>
+                <p className="inline-flex items-center gap-1 font-mono text-sm font-semibold text-sky-700 dark:text-sky-300">
                   <Flame className="h-3.5 w-3.5" />
                   {pomodoroSessions}
                 </p>
@@ -150,9 +201,9 @@ export default function Dashboard({
             <button
               type="button"
               onClick={onOpenExamSettings}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.1] hover:text-white"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#D8E1EC] bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-[#EBF0F7] hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-200 dark:shadow-none dark:hover:bg-white/[0.1] dark:hover:text-white"
             >
-              <Settings className="h-3.5 w-3.5 text-zinc-400" />
+              <Settings className="h-3.5 w-3.5 text-slate-500 dark:text-zinc-400" />
               <span>Exam Settings</span>
             </button>
           </div>
@@ -163,16 +214,16 @@ export default function Dashboard({
       <section className="w-full min-w-0 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-zinc-100">Courses</h2>
-            <p className="text-xs text-zinc-500">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900 dark:text-zinc-100">Courses</h2>
+            <p className="text-xs text-slate-500 dark:text-zinc-500">
               Select a course to study chapters
             </p>
           </div>
-          <span className="font-mono text-xs text-zinc-500">{filteredCourses.length} courses</span>
+          <span className="font-mono text-xs text-slate-500 dark:text-zinc-500">{filteredCourses.length} courses</span>
         </div>
 
         {filteredCourses.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 bg-zinc-900/30 p-8 text-center text-xs text-zinc-400">
+          <div className="rounded-2xl border border-dashed border-[#D8E1EC] bg-white/70 p-8 text-center text-xs text-slate-600 dark:border-white/10 dark:bg-zinc-900/30 dark:text-zinc-400">
             No courses match your search filter.
           </div>
         ) : (
@@ -207,9 +258,9 @@ export default function Dashboard({
                       handleOpenCourse(course);
                     }
                   }}
-                  className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111319] p-5 transition ${
+                  className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#D8E1EC] bg-white p-5 shadow-sm transition dark:border-white/[0.08] dark:bg-[#111319] dark:shadow-none ${
                     hasChapters
-                      ? 'cursor-pointer hover:border-white/20 hover:bg-[#151820]'
+                      ? 'cursor-pointer hover:border-[#C3D0E0] hover:bg-[#F8FAFC] dark:hover:border-white/20 dark:hover:bg-[#151820]'
                       : 'opacity-85'
                   }`}
                 >
@@ -227,14 +278,14 @@ export default function Dashboard({
                             className="h-2.5 w-2.5 shrink-0 rounded-full"
                             style={{ backgroundColor: course.accent }}
                           />
-                          <h3 className="truncate text-sm font-semibold text-zinc-100">
+                          <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-zinc-100">
                             {course.title}
                           </h3>
                         </div>
                         {course.titleAr && (
                           <p
                             dir="auto"
-                            className="bidi-content mt-1 text-xs text-zinc-400"
+                            className="bidi-content mt-1 text-xs text-slate-600 dark:text-zinc-400"
                           >
                             {course.titleAr}
                           </p>
@@ -242,11 +293,11 @@ export default function Dashboard({
                       </div>
 
                       <div className="shrink-0 text-right">
-                        <span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-300">
-                          <Clock className="h-3 w-3 text-zinc-400" />
+                        <span className="inline-flex items-center gap-1 rounded-md border border-[#D8E1EC] bg-[#EBF0F7] px-2 py-0.5 font-mono text-[10px] text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300">
+                          <Clock className="h-3 w-3 text-slate-500 dark:text-zinc-400" />
                           {examInfo.dateLabel}
                         </span>
-                        <p className="mt-1 font-mono text-[10px] text-zinc-500">
+                        <p className="mt-1 font-mono text-[10px] text-slate-500 dark:text-zinc-500">
                           {examInfo.countdownText}
                         </p>
                       </div>
@@ -255,10 +306,10 @@ export default function Dashboard({
                     {/* Progress Bar */}
                     <div className="mt-5 space-y-1.5">
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-zinc-400">Progress</span>
-                        <span className="font-mono text-zinc-300">{progressPct}%</span>
+                        <span className="text-slate-600 dark:text-zinc-400">Progress</span>
+                        <span className="font-mono text-slate-700 dark:text-zinc-300">{progressPct}%</span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EBF0F7] dark:bg-white/[0.07]">
                         <div
                           className="h-full rounded-full transition-all duration-300"
                           style={{
@@ -271,18 +322,18 @@ export default function Dashboard({
                   </div>
 
                   {/* Card Footer Stats */}
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-white/[0.06] pt-3.5 text-xs">
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-[#D8E1EC] pt-3.5 text-xs dark:border-white/[0.06]">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                      <span className="inline-flex items-center gap-1.5 text-zinc-400">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-zinc-500" />
-                        <span className="font-mono text-zinc-200">
+                      <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
+                        <span className="font-mono text-slate-800 dark:text-zinc-200">
                           {completed}/{total}
                         </span>
                         <span className="text-[11px]">chapters</span>
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-zinc-400">
-                        <Trophy className="h-3.5 w-3.5 text-zinc-500" />
-                        <span className="font-mono text-zinc-200">
+                      <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
+                        <Trophy className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
+                        <span className="font-mono text-slate-800 dark:text-zinc-200">
                           {avgQuiz !== null ? `${avgQuiz}%` : '--'}
                         </span>
                         <span className="text-[11px]">avg quiz</span>
@@ -291,14 +342,14 @@ export default function Dashboard({
 
                     {hasChapters ? (
                       <span
-                        className="inline-flex items-center gap-1 text-xs font-medium transition group-hover:translate-x-0.5"
-                        style={{ color: course.accent }}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 transition group-hover:translate-x-0.5 dark:text-[var(--course-accent)]"
+                        style={{ '--course-accent': course.accent }}
                       >
                         Study
                         <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
+                      <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-zinc-500">
                         <FolderOpen className="h-3.5 w-3.5" />
                         Empty
                       </span>
@@ -312,20 +363,20 @@ export default function Dashboard({
       </section>
 
       {/* Mistake Vault Card */}
-      <section className="w-full min-w-0 rounded-2xl border border-white/[0.08] bg-[#111319] p-5 sm:p-6">
-        <div className="flex flex-col gap-3 border-b border-white/[0.07] pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="w-full min-w-0 rounded-2xl border border-[#D8E1EC] bg-white p-5 shadow-sm sm:p-6 dark:border-white/[0.08] dark:bg-[#111319] dark:shadow-none">
+        <div className="flex flex-col gap-3 border-b border-[#D8E1EC] pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.07]">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-400">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-400">
               <AlertTriangle className="h-4 w-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold text-zinc-100">Mistake Vault</h2>
-                <span className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] text-zinc-300">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-100">Mistake Vault</h2>
+                <span className="rounded-full border border-[#D8E1EC] bg-[#EBF0F7] px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300">
                   {mistakes.length} saved
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-zinc-400">
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-zinc-400">
                 Wrong quiz answers are collected here automatically so you can retry and clear them.
               </p>
             </div>
@@ -338,7 +389,7 @@ export default function Dashboard({
                   value={vaultFilterCourse}
                   onChange={(e) => setVaultFilterCourse(e.target.value)}
                   aria-label="Filter Mistake Vault by course"
-                  className="rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-sky-500/50 focus:outline-none"
+                  className="rounded-lg border border-[#D8E1EC] bg-[#F4F6FA] px-2.5 py-1.5 text-xs text-slate-800 focus:border-sky-600/60 focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 dark:focus:border-sky-500/50"
                 >
                   <option value="all">All Courses</option>
                   {courses.map((c) => (
@@ -353,7 +404,7 @@ export default function Dashboard({
                     setVaultRetryAnswers({});
                     onClearAllMistakes();
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-500/15 dark:border-rose-500/25 dark:text-rose-300 dark:hover:bg-rose-500/20"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Clear All
@@ -365,13 +416,13 @@ export default function Dashboard({
 
         {filteredMistakes.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/20 dark:text-emerald-400">
               <ShieldCheck className="h-5 w-5" />
             </div>
-            <p className="text-sm font-medium text-zinc-200">
+            <p className="text-sm font-medium text-slate-800 dark:text-zinc-200">
               {mistakes.length === 0 ? 'Mistake Vault is clean' : 'No mistakes match this filter'}
             </p>
-            <p className="mt-1 max-w-md text-xs text-zinc-500">
+            <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-zinc-500">
               {mistakes.length === 0
                 ? 'Any wrong answer you pick during a chapter quiz will appear here for targeted review.'
                 : 'Try clearing the course or search filter to see other saved items.'}
@@ -389,15 +440,15 @@ export default function Dashboard({
               return (
                 <div
                   key={mistake.id}
-                  className="rounded-xl border border-white/[0.07] bg-zinc-950/60 p-4"
+                  className="rounded-xl border border-[#D8E1EC] bg-[#F4F6FA]/70 p-4 dark:border-white/[0.07] dark:bg-zinc-950/60"
                 >
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2 py-0.5 text-[11px] font-medium"
+                        className="inline-flex items-center gap-1.5 rounded-md border bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-transparent dark:text-[var(--course-accent)]"
                         style={{
-                          borderColor: `${course?.accent || '#38bdf8'}40`,
-                          color: course?.accent || '#38bdf8',
+                          borderColor: `${course?.accent || '#38bdf8'}55`,
+                          '--course-accent': course?.accent || '#38bdf8',
                         }}
                       >
                         <span
@@ -410,7 +461,7 @@ export default function Dashboard({
                         <button
                           type="button"
                           onClick={() => onSelectChapter(chapter.id, 'quiz')}
-                          className="inline-flex items-center gap-1 text-xs text-zinc-400 transition hover:text-sky-300"
+                          className="inline-flex items-center gap-1 text-xs text-slate-600 transition hover:text-sky-700 dark:text-zinc-400 dark:hover:text-sky-300"
                         >
                           <span dir="auto" className="bidi-content">
                             {chapter.title}
@@ -431,7 +482,7 @@ export default function Dashboard({
                               return next;
                             })
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-[11px] text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#D8E1EC] bg-white px-2 py-1 text-[11px] text-slate-600 hover:bg-[#EBF0F7] hover:text-slate-900 dark:border-white/10 dark:bg-transparent dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-200"
                         >
                           <RotateCcw className="h-3 w-3" />
                           Retry
@@ -447,7 +498,7 @@ export default function Dashboard({
                           });
                           onClearMistake(mistake.id);
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-[11px] text-zinc-300 transition hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-300"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#D8E1EC] bg-white px-2.5 py-1 text-[11px] text-slate-700 transition hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-700 dark:border-white/10 dark:bg-transparent dark:text-zinc-300 dark:hover:text-emerald-300"
                       >
                         <CheckCircle2 className="h-3 w-3" />
                         {retryCorrect ? 'Mastered · Clear' : 'Clear'}
@@ -455,7 +506,7 @@ export default function Dashboard({
                     </div>
                   </div>
 
-                  <p dir="auto" className="bidi-content text-sm font-medium text-zinc-100">
+                  <p dir="auto" className="bidi-content text-sm font-medium text-slate-900 dark:text-zinc-100">
                     {mistake.question}
                   </p>
 
@@ -466,17 +517,17 @@ export default function Dashboard({
                       const wasOriginalWrong = !hasRetried && idx === mistake.selectedIndex;
 
                       let btnStyle =
-                        'border-white/[0.08] bg-white/[0.02] text-zinc-300 hover:border-white/20 hover:bg-white/[0.05]';
+                        'border-[#D8E1EC] bg-white text-slate-700 hover:border-[#C3D0E0] hover:bg-[#EBF0F7]/70 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-zinc-300 dark:hover:border-white/20 dark:hover:bg-white/[0.05]';
                       if (hasRetried) {
                         if (isCorrectOption) {
-                          btnStyle = 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200';
+                          btnStyle = 'border-emerald-500/45 bg-emerald-500/10 text-emerald-800 dark:border-emerald-500/50 dark:text-emerald-200';
                         } else if (isSelectedRetry && !isCorrectOption) {
-                          btnStyle = 'border-rose-500/50 bg-rose-500/10 text-rose-200';
+                          btnStyle = 'border-rose-500/45 bg-rose-500/10 text-rose-800 dark:border-rose-500/50 dark:text-rose-200';
                         } else {
-                          btnStyle = 'border-white/[0.05] bg-white/[0.01] text-zinc-500';
+                          btnStyle = 'border-[#D8E1EC] bg-white/60 text-slate-400 dark:border-white/[0.05] dark:bg-white/[0.01] dark:text-zinc-500';
                         }
                       } else if (wasOriginalWrong) {
-                        btnStyle = 'border-rose-500/30 bg-rose-500/[0.06] text-rose-300';
+                        btnStyle = 'border-rose-500/35 bg-rose-500/[0.07] text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/[0.06] dark:text-rose-300';
                       }
 
                       return (
@@ -496,7 +547,7 @@ export default function Dashboard({
                             {option}
                           </span>
                           {wasOriginalWrong && (
-                            <span className="shrink-0 text-[10px] font-medium text-rose-400">
+                            <span className="shrink-0 text-[10px] font-medium text-rose-700 dark:text-rose-400">
                               Previous pick
                             </span>
                           )}
@@ -509,14 +560,14 @@ export default function Dashboard({
                     <div
                       className={`mt-3 rounded-lg border px-3 py-2.5 text-xs ${
                         retryCorrect
-                          ? 'border-emerald-500/25 bg-emerald-500/[0.07] text-emerald-200'
-                          : 'border-rose-500/25 bg-rose-500/[0.07] text-rose-200'
+                          ? 'border-emerald-500/30 bg-emerald-500/[0.08] text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/[0.07] dark:text-emerald-200'
+                          : 'border-rose-500/30 bg-rose-500/[0.08] text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/[0.07] dark:text-rose-200'
                       }`}
                     >
                       <p className="mb-1 font-semibold">
                         {retryCorrect ? 'Correct! You can clear this item from the vault.' : 'Still incorrect — review the explanation:'}
                       </p>
-                      <p dir="auto" className="bidi-content text-zinc-200">
+                      <p dir="auto" className="bidi-content text-slate-800 dark:text-zinc-200">
                         {mistake.explanation}
                       </p>
                     </div>

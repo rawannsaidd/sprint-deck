@@ -1,6 +1,60 @@
-import { examPeriodFallbackDays } from '../data/loadData';
+import { DEFAULT_EXAM_DATES, examPeriodFallbackDays } from '../data/loadData';
 
 export const STORAGE_KEY = 'sprintdeck.state.v1';
+
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Parse a strict YYYY-MM-DD string as local midnight (avoids UTC off-by-one shifts).
+ * Returns null for empty, null, 'TBD', malformed, or calendar-invalid values.
+ */
+export function parseLocalDate(dateStr) {
+  if (typeof dateStr !== 'string') return null;
+  const trimmed = dateStr.trim();
+  if (!trimmed) return null;
+
+  const match = ISO_DATE_RE.exec(trimmed);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+/**
+ * Keep only valid personal overrides that differ from DEFAULT_EXAM_DATES.
+ * Drops legacy placeholders such as '', null, undefined, 'TBD', or invalid strings.
+ */
+export function sanitizeExamOverrides(rawOverrides) {
+  if (!rawOverrides || typeof rawOverrides !== 'object' || Array.isArray(rawOverrides)) {
+    return {};
+  }
+
+  const cleaned = {};
+  for (const [courseId, rawValue] of Object.entries(rawOverrides)) {
+    if (typeof rawValue !== 'string') continue;
+    const trimmed = rawValue.trim();
+    if (!parseLocalDate(trimmed)) continue;
+
+    const officialDefault = DEFAULT_EXAM_DATES[courseId];
+    if (officialDefault && trimmed === officialDefault) continue;
+
+    cleaned[courseId] = trimmed;
+  }
+  return cleaned;
+}
 
 export function getDefaultState() {
   return {
@@ -57,7 +111,7 @@ export function loadPersistedState() {
           typeof parsed.examSettings?.fallbackDays === 'number' && parsed.examSettings.fallbackDays > 0
             ? parsed.examSettings.fallbackDays
             : defaults.examSettings.fallbackDays,
-        courseExamDates: parsed.examSettings?.courseExamDates || {},
+        courseExamDates: sanitizeExamOverrides(parsed.examSettings?.courseExamDates),
       },
       pomodoro,
     };
@@ -75,46 +129,61 @@ export function savePersistedState(state) {
 }
 
 /**
- * Compute exam countdown details for a course.
- * Uses user override in examSettings first, then course.examDate from courses.json.
- * Falls back to "Date TBD" + examPeriodFallbackDays when null.
+ * Resolve the effective YYYY-MM-DD exam date for a course.
+ * Valid personal override takes priority; empty / null / 'TBD' / invalid values
+ * fall back cleanly to DEFAULT_EXAM_DATES (then course.examDate if present).
  */
-export function getCourseExamInfo(course, examSettings) {
-  const overrides = examSettings?.courseExamDates || {};
-  const hasOverride = Object.prototype.hasOwnProperty.call(overrides, course.id);
-  const effectiveDate = hasOverride ? overrides[course.id] : course.examDate;
-  const fallbackDays = examSettings?.fallbackDays || examPeriodFallbackDays;
+export function resolveCourseExamDate(course, examSettings) {
+  const overrides = sanitizeExamOverrides(examSettings?.courseExamDates);
+  const officialDefault = DEFAULT_EXAM_DATES[course.id] || (parseLocalDate(course.examDate) ? course.examDate.trim() : '');
 
-  if (!effectiveDate) {
+  if (Object.prototype.hasOwnProperty.call(overrides, course.id)) {
     return {
-      isTbd: true,
-      dateLabel: 'Date TBD',
-      daysLeft: fallbackDays,
-      countdownText: `${fallbackDays}d window`,
-      rawDate: '',
+      date: overrides[course.id],
+      defaultDate: officialDefault,
+      isCustom: true,
     };
   }
 
-  const target = new Date(`${effectiveDate}T09:00:00`);
-  if (Number.isNaN(target.getTime())) {
+  return {
+    date: officialDefault || '',
+    defaultDate: officialDefault || '',
+    isCustom: false,
+  };
+}
+
+/**
+ * Compute exam countdown details for a course using local midnight dates.
+ */
+export function getCourseExamInfo(course, examSettings) {
+  const { date: effectiveDate, defaultDate, isCustom } = resolveCourseExamDate(course, examSettings);
+  const targetDay = parseLocalDate(effectiveDate);
+
+  if (!targetDay) {
     return {
       isTbd: true,
-      dateLabel: 'Date TBD',
-      daysLeft: fallbackDays,
-      countdownText: `${fallbackDays}d window`,
+      isCustom: false,
+      dateLabel: 'Unscheduled',
+      fullDateLabel: 'No date set',
+      daysLeft: null,
+      countdownText: 'Not set',
       rawDate: '',
+      defaultDate: defaultDate || '',
     };
   }
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const targetDay = new Date(target);
-  targetDay.setHours(0, 0, 0, 0);
 
   const diffDays = Math.round((targetDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   const formatted = targetDay.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
+  });
+  const fullFormatted = targetDay.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
   });
 
   let countdownText = '';
@@ -128,9 +197,12 @@ export function getCourseExamInfo(course, examSettings) {
 
   return {
     isTbd: false,
+    isCustom,
     dateLabel: formatted,
+    fullDateLabel: fullFormatted,
     daysLeft: diffDays,
     countdownText,
     rawDate: effectiveDate,
+    defaultDate: defaultDate || '',
   };
 }

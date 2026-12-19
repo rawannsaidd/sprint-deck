@@ -279,17 +279,17 @@ export default function NotesTab({ chapter }) {
         <div
           dir="rtl"
           role="status"
-          className="flex items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-500/[0.08] px-4 py-2.5 text-xs text-amber-100"
+          className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-900 dark:border-amber-400/25 dark:bg-amber-500/[0.08] dark:text-amber-100"
         >
           <div className="flex min-w-0 items-center gap-2">
-            <VolumeX className="h-4 w-4 shrink-0 text-amber-300" />
+            <VolumeX className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
             <span className="leading-relaxed">{fallbackMessage}</span>
           </div>
           <button
             type="button"
             onClick={handleDismissVoiceNotice}
             aria-label="إغلاق التنبيه"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-amber-200/80 transition hover:bg-amber-400/15 hover:text-amber-100"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-amber-800/80 transition hover:bg-amber-500/15 hover:text-amber-900 dark:text-amber-200/80 dark:hover:bg-amber-400/15 dark:hover:text-amber-100"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -310,11 +310,13 @@ export default function NotesTab({ chapter }) {
               : undefined
           }
           className={`scroll-mt-20 scroll-mb-24 rounded-2xl border p-5 transition sm:p-6 ${
-            isOverviewActive ? '' : 'border-white/[0.08] bg-[#111319]'
+            isOverviewActive
+              ? ''
+              : 'border-[#D8E1EC] bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#111319] dark:shadow-none'
           }`}
         >
           <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400">
+            <div className="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400">
               <BookMarked className="h-4 w-4 shrink-0" />
               <span className="truncate">Chapter Overview</span>
             </div>
@@ -386,17 +388,17 @@ export default function NotesTab({ chapter }) {
             <div
               dir="rtl"
               role="status"
-              className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-500/[0.08] px-3.5 py-2 text-xs text-amber-100"
+              className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-900 dark:border-amber-400/25 dark:bg-amber-500/[0.08] dark:text-amber-100"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <VolumeX className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+                <VolumeX className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-300" />
                 <span className="leading-relaxed">{fallbackMessage}</span>
               </div>
               <button
                 type="button"
                 onClick={handleDismissVoiceNotice}
                 aria-label="إغلاق التنبيه"
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-amber-200/80 transition hover:bg-amber-400/15 hover:text-amber-100"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-amber-800/80 transition hover:bg-amber-500/15 hover:text-amber-900 dark:text-amber-200/80 dark:hover:bg-amber-400/15 dark:hover:text-amber-100"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -411,7 +413,7 @@ export default function NotesTab({ chapter }) {
                   ? { backgroundColor: 'var(--speech-highlight-bg)' }
                   : undefined
               }
-              className={`bidi-content text-sm leading-relaxed text-zinc-200 ${
+              className={`bidi-content text-sm leading-relaxed text-slate-700 dark:text-zinc-200 ${
                 isOverviewActive ? 'rounded-xl px-3 py-2 -mx-3 transition' : ''
               }`}
             >
@@ -434,16 +436,16 @@ export default function NotesTab({ chapter }) {
               className={`mt-4 scroll-mt-20 scroll-mb-24 rounded-xl border p-4 transition ${
                 isTakeawaysActive
                   ? ''
-                  : 'border-white/[0.06] bg-zinc-950/60'
+                  : 'border-[#D8E1EC] bg-[#F4F6FA] dark:border-white/[0.06] dark:bg-zinc-950/60'
               }`}
             >
-              <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 Key Takeaways
               </p>
               <ul className="space-y-2">
                 {chapter.overview.takeaways.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-300">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
+                  <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-600 dark:bg-sky-400" />
                     <span dir="auto" className="bidi-content flex-1">
                       {item}
                     </span>
@@ -459,13 +461,13 @@ export default function NotesTab({ chapter }) {
       {concepts.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-zinc-100">
-              Core Concepts <span className="ml-1 font-mono text-xs text-zinc-500">({concepts.length})</span>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+              Core Concepts <span className="ml-1 font-mono text-xs text-slate-500 dark:text-zinc-500">({concepts.length})</span>
             </h3>
             <button
               type="button"
               onClick={toggleAllConcepts}
-              className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+              className="rounded-lg border border-[#D8E1EC] bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-[#EBF0F7] hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
             >
               {allExpanded ? 'Collapse All' : 'Expand All'}
             </button>
@@ -494,7 +496,9 @@ export default function NotesTab({ chapter }) {
                       : undefined
                   }
                   className={`scroll-mt-20 scroll-mb-24 overflow-hidden rounded-2xl border transition ${
-                    isConceptActive ? '' : 'border-white/[0.08] bg-[#111319]'
+                    isConceptActive
+                      ? ''
+                      : 'border-[#D8E1EC] bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#111319] dark:shadow-none'
                   }`}
                 >
                   <div
@@ -503,7 +507,7 @@ export default function NotesTab({ chapter }) {
                         ? { backgroundColor: 'var(--speech-highlight-bg)' }
                         : undefined
                     }
-                    className="flex w-full items-center justify-between gap-2 px-4 py-3 transition hover:bg-white/[0.03] sm:px-5 sm:py-3.5"
+                    className="flex w-full items-center justify-between gap-2 px-4 py-3 transition hover:bg-[#F4F6FA] sm:px-5 sm:py-3.5 dark:hover:bg-white/[0.03]"
                   >
                     <button
                       type="button"
@@ -512,16 +516,16 @@ export default function NotesTab({ chapter }) {
                       className="flex min-w-0 flex-1 items-center gap-2.5 py-1 text-left"
                     >
                       {isOpen ? (
-                        <ChevronDown className="h-4 w-4 shrink-0 text-sky-400" />
+                        <ChevronDown className="h-4 w-4 shrink-0 text-sky-700 dark:text-sky-400" />
                       ) : (
-                        <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500" />
+                        <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 dark:text-zinc-500" />
                       )}
                       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                        <span dir="auto" className="bidi-content text-sm font-semibold text-zinc-100">
+                        <span dir="auto" className="bidi-content text-sm font-semibold text-slate-900 dark:text-zinc-100">
                           {concept.title}
                         </span>
                         {concept.tag && (
-                          <span className="rounded-md border border-sky-400/20 bg-sky-500/10 px-2 py-0.5 text-[10px] font-medium text-sky-300">
+                          <span className="rounded-md border border-sky-600/25 bg-sky-500/10 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:border-sky-400/20 dark:text-sky-300">
                             {concept.tag}
                           </span>
                         )}
@@ -585,14 +589,14 @@ export default function NotesTab({ chapter }) {
                   </div>
 
                   {isOpen && (
-                    <div className="space-y-4 border-t border-white/[0.06] px-5 py-4">
+                    <div className="space-y-4 border-t border-[#D8E1EC] px-5 py-4 dark:border-white/[0.06]">
                       {/* Explanation */}
                       <div className="space-y-2">
                         {paragraphs.map((para, i) => (
                           <p
                             key={i}
                             dir="auto"
-                            className="bidi-content text-sm leading-relaxed text-zinc-300"
+                            className="bidi-content text-sm leading-relaxed text-slate-700 dark:text-zinc-300"
                           >
                             {para}
                           </p>
@@ -601,12 +605,12 @@ export default function NotesTab({ chapter }) {
 
                       {/* Analogy Callout */}
                       {concept.analogy && (
-                        <div className="rounded-xl border border-amber-400/20 bg-amber-500/[0.06] p-4">
-                          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                        <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.08] p-4 dark:border-amber-400/20 dark:bg-amber-500/[0.06]">
+                          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                             <Lightbulb className="h-3.5 w-3.5" />
                             <span>Analogy</span>
                           </div>
-                          <p dir="auto" className="bidi-content text-xs sm:text-sm text-amber-100/90">
+                          <p dir="auto" className="bidi-content text-xs sm:text-sm text-amber-950/90 dark:text-amber-100/90">
                             {concept.analogy}
                           </p>
                         </div>
@@ -615,7 +619,7 @@ export default function NotesTab({ chapter }) {
                       {/* Keywords */}
                       {Array.isArray(concept.keywords) && concept.keywords.length > 0 && (
                         <div className="space-y-2 pt-1">
-                          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                             <Tag className="h-3.5 w-3.5" />
                             <span>Keywords</span>
                           </div>
@@ -626,13 +630,13 @@ export default function NotesTab({ chapter }) {
                               return (
                                 <div
                                   key={idx}
-                                  className="rounded-xl border border-white/[0.06] bg-zinc-950/70 px-3.5 py-2.5"
+                                  className="rounded-xl border border-[#D8E1EC] bg-[#F4F6FA] px-3.5 py-2.5 dark:border-white/[0.06] dark:bg-zinc-950/70"
                                 >
-                                  <p dir="auto" className="bidi-content text-xs font-semibold text-sky-300">
+                                  <p dir="auto" className="bidi-content text-xs font-semibold text-sky-700 dark:text-sky-300">
                                     {term}
                                   </p>
                                   {def && (
-                                    <p dir="auto" className="bidi-content mt-1 text-xs text-zinc-400">
+                                    <p dir="auto" className="bidi-content mt-1 text-xs text-slate-600 dark:text-zinc-400">
                                       {def}
                                     </p>
                                   )}
@@ -655,21 +659,21 @@ export default function NotesTab({ chapter }) {
       {tables.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center gap-2">
-            <Table2 className="h-4 w-4 text-sky-400" />
-            <h3 className="text-sm font-semibold text-zinc-100">Reference Tables</h3>
+            <Table2 className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">Reference Tables</h3>
           </div>
 
           {tables.map((table) => (
             <div
               key={table.id}
-              className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111319]"
+              className="overflow-hidden rounded-2xl border border-[#D8E1EC] bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#111319] dark:shadow-none"
             >
-              <div className="border-b border-white/[0.06] px-5 py-3.5">
-                <h4 dir="auto" className="bidi-content text-sm font-semibold text-zinc-100">
+              <div className="border-b border-[#D8E1EC] px-5 py-3.5 dark:border-white/[0.06]">
+                <h4 dir="auto" className="bidi-content text-sm font-semibold text-slate-900 dark:text-zinc-100">
                   {table.title}
                 </h4>
                 {table.caption && (
-                  <p dir="auto" className="bidi-content mt-0.5 text-xs text-zinc-400">
+                  <p dir="auto" className="bidi-content mt-0.5 text-xs text-slate-600 dark:text-zinc-400">
                     {table.caption}
                   </p>
                 )}
@@ -678,27 +682,27 @@ export default function NotesTab({ chapter }) {
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b border-white/[0.08] bg-white/[0.03]">
+                    <tr className="border-b border-[#D8E1EC] bg-[#EBF0F7]/70 dark:border-white/[0.08] dark:bg-white/[0.03]">
                       {(table.headers || []).map((header, idx) => (
                         <th
                           key={idx}
                           dir="auto"
-                          className="bidi-content px-4 py-3 font-semibold text-zinc-200 whitespace-nowrap"
+                          className="bidi-content px-4 py-3 font-semibold text-slate-800 whitespace-nowrap dark:text-zinc-200"
                         >
                           {header}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
+                  <tbody className="divide-y divide-[#D8E1EC] dark:divide-white/[0.06]">
                     {(table.rows || []).map((row, rIdx) => (
-                      <tr key={rIdx} className="transition hover:bg-white/[0.02]">
+                      <tr key={rIdx} className="transition hover:bg-[#F4F6FA] dark:hover:bg-white/[0.02]">
                         {row.map((cell, cIdx) => (
                           <td
                             key={cIdx}
                             dir="auto"
-                            className={`bidi-content px-4 py-3 text-zinc-300 ${
-                              cIdx === 0 ? 'font-medium text-zinc-100' : ''
+                            className={`bidi-content px-4 py-3 text-slate-700 dark:text-zinc-300 ${
+                              cIdx === 0 ? 'font-medium text-slate-900 dark:text-zinc-100' : ''
                             }`}
                           >
                             {cell}
@@ -719,16 +723,16 @@ export default function NotesTab({ chapter }) {
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-emerald-400" />
-              <h3 className="text-sm font-semibold text-zinc-100">
+              <Sparkles className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
                 {chapter.examplesTitle || 'Worked Examples'}{' '}
-                <span className="ml-1 font-mono text-xs text-zinc-500">({workedExamples.length})</span>
+                <span className="ml-1 font-mono text-xs text-slate-500 dark:text-zinc-500">({workedExamples.length})</span>
               </h3>
             </div>
             <button
               type="button"
               onClick={toggleAllExampleSolutions}
-              className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+              className="rounded-lg border border-[#D8E1EC] bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-[#EBF0F7] hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
             >
               {allSolutionsHidden ? 'Show All Solutions' : 'Hide All Solutions'}
             </button>
@@ -739,14 +743,14 @@ export default function NotesTab({ chapter }) {
             return (
               <div
                 key={ex.id}
-                className="rounded-2xl border border-white/[0.08] bg-[#111319] p-5"
+                className="rounded-2xl border border-[#D8E1EC] bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#111319] dark:shadow-none"
               >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+                    <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                       {ex.label || (hideSolutionsByDefault ? `Question ${idx + 1}` : `Example ${idx + 1}`)}
                     </span>
-                    <h4 dir="auto" className="bidi-content text-sm font-semibold text-zinc-100">
+                    <h4 dir="auto" className="bidi-content text-sm font-semibold text-slate-900 dark:text-zinc-100">
                       {ex.title}
                     </h4>
                   </div>
@@ -754,18 +758,18 @@ export default function NotesTab({ chapter }) {
                   <button
                     type="button"
                     onClick={() => toggleExampleSolution(ex.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-zinc-300 transition hover:bg-white/[0.08]"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] bg-[#F4F6FA] px-2.5 py-1 text-[11px] text-slate-700 transition hover:bg-[#EBF0F7] dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:bg-white/[0.08]"
                   >
                     {isHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                     <span>{isHidden ? 'Show Solution' : 'Hide Solution'}</span>
                   </button>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.06] bg-zinc-950/70 p-4">
-                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                <div className="rounded-xl border border-[#D8E1EC] bg-[#F4F6FA] p-4 dark:border-white/[0.06] dark:bg-zinc-950/70">
+                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-500">
                     {hideSolutionsByDefault ? 'Question' : 'Problem'}
                   </p>
-                  <p dir="auto" className="bidi-content whitespace-pre-line text-sm text-zinc-200">
+                  <p dir="auto" className="bidi-content whitespace-pre-line text-sm text-slate-800 dark:text-zinc-200">
                     {ex.problem}
                   </p>
                 </div>
@@ -775,8 +779,8 @@ export default function NotesTab({ chapter }) {
                     {Array.isArray(ex.steps) && ex.steps.length > 0 && (
                       <ol className="space-y-2">
                         {ex.steps.map((step, sIdx) => (
-                          <li key={sIdx} className="flex items-start gap-3 text-xs sm:text-sm text-zinc-300">
-                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] font-mono text-[10px] font-semibold text-zinc-300">
+                          <li key={sIdx} className="flex items-start gap-3 text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
+                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#D8E1EC] bg-[#EBF0F7] font-mono text-[10px] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300">
                               {sIdx + 1}
                             </span>
                             <span dir="auto" className="bidi-content flex-1">
@@ -788,11 +792,11 @@ export default function NotesTab({ chapter }) {
                     )}
 
                     {ex.answer && (
-                      <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] px-4 py-3">
-                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.08] px-4 py-3 dark:border-emerald-500/25 dark:bg-emerald-500/[0.07]">
+                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                           Final Answer
                         </p>
-                        <p dir="auto" className="bidi-content text-xs sm:text-sm font-medium text-emerald-100">
+                        <p dir="auto" className="bidi-content text-xs sm:text-sm font-medium text-emerald-900 dark:text-emerald-100">
                           {ex.answer}
                         </p>
                       </div>
@@ -814,12 +818,12 @@ export default function NotesTab({ chapter }) {
           <div
             style={{
               backgroundColor: 'var(--bg-elevated)',
-              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.45)',
+              boxShadow: 'var(--floating-shadow)',
             }}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-amber-400/35 px-4 py-2.5 text-xs text-amber-100 backdrop-blur-md sm:text-sm"
+            className="flex items-center justify-between gap-3 rounded-2xl border border-amber-500/35 px-4 py-2.5 text-xs text-amber-900 backdrop-blur-md sm:text-sm dark:border-amber-400/35 dark:text-amber-100"
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">
                 <VolumeX className="h-4 w-4" />
               </span>
               <span className="leading-relaxed">{fallbackMessage}</span>
@@ -828,7 +832,7 @@ export default function NotesTab({ chapter }) {
               type="button"
               onClick={handleDismissVoiceNotice}
               aria-label="إغلاق التنبيه"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-amber-200/80 transition hover:bg-amber-400/15 hover:text-amber-100"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-amber-800/80 transition hover:bg-amber-500/15 hover:text-amber-900 dark:text-amber-200/80 dark:hover:bg-amber-400/15 dark:hover:text-amber-100"
             >
               <X className="h-4 w-4" />
             </button>
@@ -848,7 +852,7 @@ export default function NotesTab({ chapter }) {
               backgroundColor: 'var(--bg-elevated)',
               borderColor: 'var(--speech-accent-border)',
               color: 'var(--text-primary)',
-              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.45)',
+              boxShadow: 'var(--floating-shadow)',
             }}
             className="flex items-center justify-between gap-2 rounded-2xl border px-3 py-2 backdrop-blur-md sm:gap-3 sm:px-4"
           >
